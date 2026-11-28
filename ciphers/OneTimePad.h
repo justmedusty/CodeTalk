@@ -4,48 +4,113 @@
 
 #ifndef CODETALK_ONETIMEPAD_H
 #define CODETALK_ONETIMEPAD_H
+#include <algorithm>
 #include <string>
 
 #include "Cipher.h"
 #include "../CodeTalk.h"
 #include "../cli/CommandLineTools.h"
+
+#define BREAK_CHAR '-'
+inline std::string NUMERIC = "0123456789";
+
 class OneTimePadCipher : public Cipher {
 public:
-
-    std::string encrypt(std::string& plaintext) override {
+    std::string encrypt(std::string &plaintext) override {
         if (this->key.key_material.value().size() < plaintext.length()) {
-            emitMessage(FATAL, "OneTimePadCipher::encrypt() : Key length is too small! Key length must be at least as long as the message!");
+            emitMessage(
+                FATAL,
+                "OneTimePadCipher::encrypt() : Key length is too small! Key length must be at least as long as the message!");
             exit(EXIT_CODES::KEY_INVALID);
         }
         std::string encrypted = std::string(plaintext.length(), '0');
 
         for (size_t i = 0; i < plaintext.length(); i++) {
-            encrypted[i] = CHARACTER_MAP[(getCharacterPosition(&plaintext[i]) + this->key.key_material.value()[i]) % CHARACTER_MAP_LENGTH];
+            encrypted[i] = CHARACTER_MAP[(getCharacterPosition(&plaintext[i]) + this->key.key_material.value()[i]) %
+                                         CHARACTER_MAP_LENGTH];
         }
+
+        return encrypted;
     }
 
-    std::string decrypt(std::string& ciphertext) override {
-
+    std::string decrypt(std::string &ciphertext) override {
         if (!this->key.key_material.has_value()) {
-            emitMessage(FATAL,"OneTimePadCipher::decrypt() : Key not found!");
+            emitMessage(FATAL, "OneTimePadCipher::decrypt() : Key not found!");
             exit(EXIT_CODES::KEY_INVALID);
         }
 
         if (this->key.key_material.value().size() < ciphertext.length()) {
-            emitMessage(FATAL, "OneTimePadCipher::encrypt() : Key length is too small! Key length must be at least as long as the message!");
+            emitMessage(
+                FATAL,
+                "OneTimePadCipher::encrypt() : Key length is too small! Key length must be at least as long as the message!");
             exit(EXIT_CODES::KEY_INVALID);
         }
 
         std::string plaintext = std::string(ciphertext.length(), '0');
 
         for (size_t i = 0; i < plaintext.length(); i++) {
-            plaintext[i] = CHARACTER_MAP[(getCharacterPosition(&ciphertext[i]) + (CHARACTER_MAP_LENGTH - this->key.key_material.value()[i])) % CHARACTER_MAP_LENGTH];
+            plaintext[i] = CHARACTER_MAP[(getCharacterPosition(&ciphertext[i]) + (
+                                              CHARACTER_MAP_LENGTH - this->key.key_material.value()[i])) %
+                                         CHARACTER_MAP_LENGTH];
         }
 
+        return plaintext;
     }
 
     void parseKey(std::string &key) override {
-        return;
+        if (!this->key.key_material.has_value()) {
+            emitMessage(FATAL, "OneTimePadCipher::key() : Key not found!");
+            exit(EXIT_CODES::KEY_INVALID);
+        }
+        std::string current_value;
+        uint64_t index = 0;
+        uint64_t num_values = std::ranges::count(key,BREAK_CHAR);
+        uint64_t current_size = 0;
+
+        for (uint64_t i = 0; i < num_values; i++) {
+            std::string current_shift_value = std::string(2, '0');
+            current_size = 0;
+            while (key[index] != BREAK_CHAR) {
+                if (current_size > 2) {
+                    emitMessage(ERROR, std::format(
+                                    "OneTimePadCipher::parseKey(): Discovered an invalid shift value in your OTP key value , it is at the index: ",
+                                    index));
+                    exit(EXIT_CODES::KEY_INVALID);
+                }
+
+                if (!NUMERIC.contains(key[index])) {
+                    emitMessage(ERROR, std::format(
+                                    "OneTimePad::parseKey(): {} is an invalid cipher shift value, must be numeric.",
+                                    key[index]));
+                    exit(EXIT_CODES::KEY_INVALID);
+                }
+
+                current_shift_value[index] = key[index];
+                index++;
+                current_size++;
+            }
+
+            int64_t shift_value = std::strtoll(current_shift_value.c_str(),
+                                               reinterpret_cast<char **>(current_shift_value.c_str()[current_shift_value
+                                                   .length()]), 10);
+
+            if (shift_value < 0 || shift_value > CHARACTER_MAP_LENGTH) {
+                emitMessage(ERROR, std::format("OneTimePadCipher::parseKey(): {} is an invalid shift value!",
+                                               shift_value));
+                exit(EXIT_CODES::KEY_INVALID);
+            }
+
+            this->key.key_material->push_back(static_cast<uint8_t>(shift_value));
+        }
+    }
+
+private:
+    static void validateKeyValue(uint64_t value) {
+        if (value > CHARACTER_MAP_LENGTH) {
+            emitMessage(ERROR, std::format(
+                            "OneTimePadCipher::validateKeyValue(): The value {} is not valid as it is outside the range of the character map length {}",
+                            value, CHARACTER_MAP_LENGTH));
+        }
     }
 };
 

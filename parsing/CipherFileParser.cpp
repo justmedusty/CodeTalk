@@ -11,9 +11,7 @@
 #include "../ciphers/OneTimePad.h"
 
 
-
 Cipher *Parser::parseCipherType(std::string line) {
-
     if (line == CAESAR_STRING) {
         return new CaesarCipher();
     }
@@ -32,15 +30,88 @@ Cipher *Parser::parseCipherType(std::string line) {
     exit(EXIT_CODES::CIPHER_INVALID);
 }
 
-CipherKey Parser::parseCipherKey(std::string line,uint64_t cipherNum) {
-
+void Parser::parseCipherKey(std::string line, uint64_t cipherNum) {
+    this->ciphers[cipherNum].get()->parseKey(line);
 }
 
 CipherExtras Parser::parseCipherExtras(std::string line) {
+    if (line.starts_with("EVERY_")) {
+        //This is a null cipher extra
+        if (line == EVERY_OTHER_STRING) {
+            return EVERY_OTHER;
+        }
 
+        if (line == EVERY_THIRD_STRING) {
+            return EVERY_THIRD;
+        }
+
+        if (line == EVERY_FOURTH_STRING) {
+            return EVERY_FOURTH;
+        }
+
+        if (line == EVERY_FIFTH_STRING) {
+            return EVERY_FIFTH;
+        }
+
+        if (line == EVERY_SIXTH_STRING) {
+            return EVERY_SIXTH;
+        }
+
+        if (line == EVERY_SEVENTH_STRING) {
+            return EVERY_SEVENTH;
+        }
+
+        emitMessage(ERROR, std::format("Parser::parseCipherExtras: Unknown Null Cipher CipherExtras {}", line));
+        exit(EXIT_CODES::CIPHER_INVALID);
+    }
+
+    if (line.ends_with("TRANSPOSITION")) {
+        //This is a transposition cipher
+        if (line == ZIGZAG_TRANSPOSITION_STRING) {
+            return ZIGZAG_TRANSPOSITION;
+        }
+
+        if (line == REVERSE_TRANSPOSITION_STRING) {
+            return REVERSE_TRANSPOSITION;
+        }
+
+        if (line == COLUMNAR_TRANSPOSITION_STRING) {
+            return COLUMNAR_TRANSPOSITION;
+        }
+
+        emitMessage(ERROR, std::format("Parser::parseCipherExtras: Unknown Transposition CipherExtras {}", line));
+        exit(EXIT_CODES::CIPHER_INVALID);
+    }
+
+    emitMessage(ERROR, std::format("Parser::parseCipherExtras: Unknown CipherExtras {}", line));
+    exit(EXIT_CODES::CIPHER_INVALID);
 }
 
-std::vector<uint8_t> Parser::parseColumnarTranspositionKey(std::string line) {
+std::vector<uint8_t> Parser::parseColumnarTranspositionKey(std::string& line) {
+    //example COLUMNAR_TRANSPOSITION(5:4,1,3,2,5)
+    uint64_t index = line.find('(') + 1;
+    std::string key = line.substr(index,line.length() - index);
+
+    int64_t num_elements = 0;
+
+    uint64_t key_index = 0;
+    bool in_key = false;
+    for (uint64_t i = 0; i < key.length(); i++) {
+
+        if (key[i] == '(' || key[i] == ')') {
+            continue;
+        }
+
+        if (!in_key) {
+            std::string elements_value_string = key.substr(i,key.find(':'));
+            num_elements = std::strtoll(elements_value_string.c_str(), reinterpret_cast<char **>(reinterpret_cast<uint64_t>(elements_value_string.c_str()) + elements_value_string.length()), 10);
+
+            if (num_elements < 0) {
+
+            }
+
+        }
+    }
 }
 
 uint64_t Parser::getNumEntries() {
@@ -79,8 +150,6 @@ uint64_t Parser::getNumEntries() {
 }
 
 
-
-
 std::unique_ptr<Cipher> Parser::parseEntry(uint64_t cipherNum) {
     std::ifstream entryFile(this->cipherFile);
 
@@ -97,7 +166,6 @@ std::unique_ptr<Cipher> Parser::parseEntry(uint64_t cipherNum) {
     uint64_t cipherCount = 0;
 
     while (std::getline(entryFile, line)) {
-
         //Handle comments
         if (line.starts_with('#')) {
             continue;
@@ -105,19 +173,37 @@ std::unique_ptr<Cipher> Parser::parseEntry(uint64_t cipherNum) {
 
 
         if (this->stacked_ciphers) {
-
             if (line.starts_with(MULTI_START_STRING)) {
                 in_cipher = true;
                 in_cipher_definition = true;
                 continue;
             }
+        }
 
+        if (in_cipher_definition) {
+            this->ciphers[cipherNum] = std::unique_ptr<Cipher>(parseCipherType(line));
+            in_cipher = false;
+            in_key = true;
+            continue;
+        }
+
+        if (in_key) {
+            this->ciphers[cipherNum].get()->parseKey(line);
+            in_key = false;
+            in_cipher_extras = true;
+            continue;
+        }
+
+        if (in_cipher_extras) {
+            parseCipherExtras(line);
+        }
+
+        if (this->stacked_ciphers) {
             if (line.starts_with(MULTI_END_STRING)) {
                 in_cipher = false;
                 cipherCount++;
                 continue;
             }
-
         }
     }
 }
@@ -131,6 +217,5 @@ void Parser::parse() {
     uint64_t numCiphers = getNumEntries();
 
     for (uint64_t i = 0; i < numCiphers; i++) {
-
     }
 }

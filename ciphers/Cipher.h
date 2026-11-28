@@ -23,18 +23,21 @@ inline auto CHARACTER_MAP_LENGTH = CHARACTER_MAP.length();
 
 class Cipher {
 public:
-
     Cipher() {
         this->type = CipherType::UNKNOWN;
         this->key = CipherKey();
     }
+
     virtual ~Cipher() = default;
-    virtual std::string encrypt(std::string& plaintext) = 0;
-    virtual std::string decrypt(std::string& ciphertext) = 0;
+
+    virtual std::string encrypt(std::string &plaintext) = 0;
+
+    virtual std::string decrypt(std::string &ciphertext) = 0;
+
     /*
      * Since keys for different ciphers will look totally different, we need to have a generic parse function for the key
      */
-    virtual void parseKey(std::string& key) = 0;
+    virtual void parseKey(std::string &key) = 0;
 
     static int32_t getCharacterPosition(const char *character) {
         if (!CHARACTER_MAP.contains(character)) {
@@ -51,12 +54,20 @@ public:
         }
 
 
-        emitMessage(MessageLevel::FATAL,"getCharacterPosition() reached the end without returning a value");
+        emitMessage(MessageLevel::FATAL, "getCharacterPosition() reached the end without returning a value");
         exit(RETURN_CODES::NOT_FOUND);
     }
 
     [[nodiscard]] CipherType getCipherType() const {
         return this->type;
+    }
+
+    void setCipherType(CipherType cipher_type) {
+        this->type = cipher_type;
+    }
+
+    void setKey(CipherKey cipher_key) {
+        this->key = cipher_key;
     }
 
 protected:

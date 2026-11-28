@@ -15,5 +15,10 @@ BOOST_AUTO_TEST_CASE(test_caesar_cipher) {
     CaesarCipher cipher {};
 
     Parser parser {"../examples/CaesarCipher1"};
+    parser.parse();
+
+
+
+
 
 }
