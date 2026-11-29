@@ -36,7 +36,7 @@ public:
                                          CHARACTER_MAP_LENGTH];
         }
 
-        return encrypted;
+        return std::move(encrypted);
     }
 
     std::string decrypt(std::string &ciphertext) override {
@@ -60,7 +60,7 @@ public:
                                          CHARACTER_MAP_LENGTH];
         }
 
-        return plaintext;
+        return std::move(plaintext);
     }
 
     void parseKey(std::string &key) override {

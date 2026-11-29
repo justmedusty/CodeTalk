@@ -17,7 +17,7 @@
 
 //Shared by all ciphers, this could be modified to include other languages if someone wanted
 //no spaces or symbols because it must remain easily speakable. spaces and symbols will be removed during encryption
-inline std::string CHARACTER_MAP = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ ";
+inline std::string CHARACTER_MAP = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz !?";
 inline auto CHARACTER_MAP_LENGTH = CHARACTER_MAP.length();
 
 
@@ -40,7 +40,7 @@ public:
     virtual void parseKey(std::string &key) = 0;
 
     static int32_t getCharacterPosition(const char *character) {
-        if (!CHARACTER_MAP.contains(character)) {
+        if (!CHARACTER_MAP.contains(*character)) {
             return RETURN_CODES::NOT_FOUND;
         }
 

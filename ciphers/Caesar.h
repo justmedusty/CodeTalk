@@ -16,33 +16,48 @@ public:
     }
 
     std::string encrypt(std::string &plaintext) override {
-        if (this->key.key_material.has_value()) {
-            uint32_t shift = this->key.key_material.value()[0];
-            auto result = std::string(plaintext.length(), 0);
-
-            for (uint32_t i = 0; i < plaintext.length(); i++) {
-                result[i] = CHARACTER_MAP[(getCharacterPosition(&plaintext[i]) + shift) % CHARACTER_MAP_LENGTH];
-            }
-
-            return result;
+        if (!this->key.key_material.has_value()) {
+            emitMessage(FATAL, "CaesarCipher::encrypt(): Invalid key type or key not set!");
+            exit(EXIT_CODES::KEY_INVALID);
         }
 
-        emitMessage(FATAL, "CaesarCipher::encrypt(): Invalid key type or key not set!");
-        exit(EXIT_CODES::KEY_INVALID);
+        uint32_t shift = this->key.key_material.value()[0];
+        auto result = std::string(plaintext.length(), ' ');
+
+        for (uint32_t i = 0; i < plaintext.length(); i++) {
+            auto position = (getCharacterPosition(&plaintext[i]));
+
+            if (position < 0) {
+                emitMessage(FATAL, std::format("CaesarCipher::encrypt(): Invalid character {}", plaintext[i]));
+                exit(EXIT_CODES::INVALID_CHARACTERS_FOUND);
+            }
+
+            auto shift_val = (position + shift) % CHARACTER_MAP_LENGTH;
+            result[i] = CHARACTER_MAP[shift_val];
+        }
+
+        return std::move(result);
     }
 
     std::string decrypt(std::string &ciphertext) override {
         if (this->key.key_material.has_value()) {
             uint32_t shift = this->key.key_material.value()[0];
-            auto result = std::string(ciphertext.length(), 0);
+            auto result = std::string(ciphertext.length(), ' ');
 
 
             for (uint32_t i = 0; i < ciphertext.length(); i++) {
-                result[i] = CHARACTER_MAP[getCharacterPosition((&ciphertext[i]) + (CHARACTER_MAP_LENGTH - shift)) %
-                                          CHARACTER_MAP_LENGTH];
+                auto position = (getCharacterPosition(&ciphertext[i]));
+
+                if (position < 0) {
+                    emitMessage(FATAL, std::format("CaesarCipher::encrypt(): Invalid character {}", ciphertext[i]));
+                    exit(EXIT_CODES::INVALID_CHARACTERS_FOUND);
+                }
+
+                auto shift_val = (position + (CHARACTER_MAP_LENGTH -shift)) % CHARACTER_MAP_LENGTH;
+                result[i] = CHARACTER_MAP[shift_val];
             }
 
-            return result;
+            return std::move(result);
         }
         emitMessage(FATAL, "CaesarCipher::decrypt(): Invalid key type or key not set!");
         exit(EXIT_CODES::KEY_INVALID);

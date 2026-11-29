@@ -18,11 +18,11 @@ public:
         std::string ciphertext = std::string(plaintext.length(), ' ');
 
         for (uint64_t i = 0; i < plaintext.length(); i++) {
-            uint64_t basePos = getCharacterPositon(plaintext.at(i));
+            uint64_t basePos = Cipher::getCharacterPosition(&plaintext[i]);
             ciphertext[i] = this->key.substitution_key.value()[basePos];
         }
 
-        return ciphertext;
+        return std::move(ciphertext);
     }
 
     std::string decrypt(std::string &ciphertext) override {
@@ -33,7 +33,7 @@ public:
             plaintext[i] = CHARACTER_MAP[cipherPos];
         }
 
-        return plaintext;
+        return std::move(plaintext);
     }
 
     void parseKey(std::string &key) override {
