@@ -15,7 +15,26 @@ public:
         this->key = CipherKey(CipherType::SIMPLE_SUBSTITUTION);
         this->key.substitution_key = std::string(1, ' ');
     }
-    std::string encrypt(std::string &plaintext) override {
+    std::string encrypt(std::string plaintext) override {
+
+        switch (this->getExtras()) {
+            case NONE:
+                break;
+            case EVERY_OTHER:
+            case EVERY_THIRD:
+            case EVERY_FOURTH:
+            case EVERY_FIFTH:
+            case EVERY_SIXTH:
+            case EVERY_SEVENTH:
+                applyNullCipher(this->getExtras(), plaintext);
+                break;
+            case REVERSE_TRANSPOSITION:
+            case ZIGZAG_TRANSPOSITION:
+            case COLUMNAR_TRANSPOSITION:
+                applyTransposition(this->getExtras(), plaintext,this->key.transposition_order);
+                break;
+        }
+
         std::string ciphertext = std::string(plaintext.length(), ' ');
         std::cout << plaintext.length() << std::endl;
         std::cout << ciphertext.length() << std::endl;
@@ -30,24 +49,6 @@ public:
             }
 
             ciphertext[i] = this->key.substitution_key.value()[basePos];
-        }
-
-        switch (this->getExtras()) {
-            case NONE:
-                break;
-            case EVERY_OTHER:
-            case EVERY_THIRD:
-            case EVERY_FOURTH:
-            case EVERY_FIFTH:
-            case EVERY_SIXTH:
-            case EVERY_SEVENTH:
-                applyNullCipher(this->getExtras(), ciphertext);
-                break;
-            case REVERSE_TRANSPOSITION:
-            case ZIGZAG_TRANSPOSITION:
-            case COLUMNAR_TRANSPOSITION:
-                applyTransposition(this->getExtras(), ciphertext,this->key.transposition_order);
-                break;
         }
 
         return std::move(ciphertext);

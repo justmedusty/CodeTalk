@@ -16,10 +16,28 @@ public:
         this->key.key_material = std::vector<uint8_t>();
     }
 
-    std::string encrypt(std::string &plaintext) override {
+    std::string encrypt(std::string plaintext) override {
         if (!this->key.key_material.has_value()) {
             emitMessage(FATAL, "CaesarCipher::encrypt(): Invalid key type or key not set!");
             exit(EXIT_CODES::KEY_INVALID);
+        }
+
+        switch (this->getExtras()) {
+            case NONE:
+                break;
+            case EVERY_OTHER:
+            case EVERY_THIRD:
+            case EVERY_FOURTH:
+            case EVERY_FIFTH:
+            case EVERY_SIXTH:
+            case EVERY_SEVENTH:
+                applyNullCipher(this->getExtras(), plaintext);
+                break;
+            case REVERSE_TRANSPOSITION:
+            case ZIGZAG_TRANSPOSITION:
+            case COLUMNAR_TRANSPOSITION:
+                applyTransposition(this->getExtras(), plaintext, this->key.transposition_order);
+                break;
         }
 
         uint32_t shift = this->key.key_material.value()[0];
@@ -37,29 +55,10 @@ public:
             ciphertext[i] = CHARACTER_MAP[shift_val];
         }
 
-        switch (this->getExtras()) {
-            case NONE:
-                break;
-            case EVERY_OTHER:
-            case EVERY_THIRD:
-            case EVERY_FOURTH:
-            case EVERY_FIFTH:
-            case EVERY_SIXTH:
-            case EVERY_SEVENTH:
-                applyNullCipher(this->getExtras(), ciphertext);
-                break;
-            case REVERSE_TRANSPOSITION:
-            case ZIGZAG_TRANSPOSITION:
-            case COLUMNAR_TRANSPOSITION:
-                applyTransposition(this->getExtras(), ciphertext, this->key.transposition_order);
-                break;
-        }
-
         return std::move(ciphertext);
     }
 
     std::string decrypt(std::string &ciphertext) override {
-
         switch (this->getExtras()) {
             case NONE:
                 break;
@@ -98,6 +97,8 @@ public:
             result[i] = CHARACTER_MAP[shift_val];
         }
 
+
+
         return std::move(result);
     }
 
@@ -105,7 +106,7 @@ public:
         uint64_t shift_key = 0;
         errno = 0;
         char *endptr;
-        shift_key = std::strtoll(key.c_str(),&endptr,10);
+        shift_key = std::strtoll(key.c_str(), &endptr, 10);
         if (shift_key <= 0) {
             emitMessage(FATAL, std::format("Caesar.h parseKey(): Could not parse key {}", key));
             exit(EXIT_CODES::KEY_INVALID);

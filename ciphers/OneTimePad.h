@@ -23,20 +23,13 @@ public:
         this->key.key_material = std::vector<uint8_t>();
     }
 
-    std::string encrypt(std::string &plaintext) override {
+    std::string encrypt(std::string plaintext) override {
         if (this->key.key_material.value().size() < plaintext.length()) {
             emitMessage(
                 FATAL,
                 "OneTimePadCipher::encrypt() : Key length is too small! Key length must be at least as long as the message!");
             exit(EXIT_CODES::KEY_INVALID);
         }
-        std::string encrypted = std::string(plaintext.length(), ' ');
-
-        for (size_t i = 0; i < plaintext.length(); i++) {
-            encrypted[i] = CHARACTER_MAP[(getCharacterPosition(&plaintext[i]) + this->key.key_material.value()[i]) %
-                                         CHARACTER_MAP_LENGTH];
-        }
-
         switch (this->getExtras()) {
             case NONE:
                 break;
@@ -46,14 +39,23 @@ public:
             case EVERY_FIFTH:
             case EVERY_SIXTH:
             case EVERY_SEVENTH:
-                applyNullCipher(this->getExtras(), encrypted);
+                applyNullCipher(this->getExtras(), plaintext);
                 break;
             case REVERSE_TRANSPOSITION:
             case ZIGZAG_TRANSPOSITION:
             case COLUMNAR_TRANSPOSITION:
-                applyTransposition(this->getExtras(), encrypted,this->key.transposition_order);
+                applyTransposition(this->getExtras(), plaintext,this->key.transposition_order);
                 break;
         }
+
+        std::string encrypted = std::string(plaintext.length(), ' ');
+
+        for (size_t i = 0; i < plaintext.length(); i++) {
+            encrypted[i] = CHARACTER_MAP[(getCharacterPosition(&plaintext[i]) + this->key.key_material.value()[i]) %
+                                         CHARACTER_MAP_LENGTH];
+        }
+
+
 
         return std::move(encrypted);
     }

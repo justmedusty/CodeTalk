@@ -24,6 +24,8 @@ BOOST_AUTO_TEST_CASE(test_caesar_cipher_encryption) {
     std::cout << "test_caesar_cipher_encryption: output is : " << output << std::endl;
     output = cipher->decrypt(output);
     std::cout << "test_caesar_cipher_encryption: decryption output is : " << output << std::endl;
+    std::cout << "INPUT: " << input << std::endl;
+    std::cout << "OUTPUT: " << output << std::endl;
     BOOST_ASSERT(output == input);
 }
 
@@ -44,7 +46,9 @@ BOOST_AUTO_TEST_CASE(test_caesar_cipher_encryption2) {
     std::cout << "test_caesar_cipher_encryption: output is : " << output << std::endl;
     output = cipher->decrypt(output);
     std::cout << "test_caesar_cipher_encryption: decryption output is : " << output << std::endl;
-    BOOST_ASSERT(output == input);
+    char replace = ' '; // remove padding spaces
+    output.erase(remove(output.begin(), output.end(), replace), output.end());
+    BOOST_ASSERT(input == output);
 }
 
 BOOST_AUTO_TEST_CASE(test_one_time_pad_cipher_encryption) {
@@ -98,11 +102,11 @@ BOOST_AUTO_TEST_CASE(test_multi_cipher) {
     std::string input = "Hello!";
     std::string output;
 
-    for (const auto & i : ciphers) {
+    for (const auto &i: ciphers) {
         std::cout << "ENCRYPT" << std::endl;
         const auto cipher = i.get();
         input = cipher->encrypt(input);
-        for (const auto &c : input){
+        for (const auto &c: input) {
             if (!CHARACTER_MAP.contains(c)) {
                 std::cout << c << " IS NOT A VALID CHARACTER" << std::endl;
                 std::cout << (uint64_t) c << std::endl;

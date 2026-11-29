@@ -94,7 +94,7 @@ void applyTransposition(CipherExtras cipherType, std::string &text,
 
     uint64_t padding_needed = text.length() % column_width != 0 ? column_width - (text.length() % column_width) : 0;
 
-    text.resize(text.length() + padding_needed + 1, ' ');
+    text.resize(text.length() + padding_needed, ' ');
     auto transposed_text = std::string(text.length(), ' ');
 
     emitMessage(DEBUG, std::format("applyTransposition: text {} at entry, and untransposed text {}", text,
@@ -107,10 +107,7 @@ void applyTransposition(CipherExtras cipherType, std::string &text,
     for (uint64_t i = 0; i < text.length(); i += column_width) {
         if (cipherType == CipherExtras::COLUMNAR_TRANSPOSITION) {
             for (uint64_t j = 0; j < column_width; j++) {
-
-
                 transposed_text[i + j] = text[i + transposition_key.value()[j] - 1];
-
 
                 if (!CHARACTER_MAP.contains(transposed_text[i + j])) {
                     emitMessage(FATAL, "WEE WOO WEE WOO WEE WOO");
@@ -171,12 +168,6 @@ void undoTransposition(CipherExtras cipherType, std::string &text,
     for (uint64_t i = 0; i < text.length(); i += column_width) {
         if (cipherType == CipherExtras::COLUMNAR_TRANSPOSITION) {
             for (uint64_t j = 0; j < column_width; j++) {
-                std::cout << "UNTRANSPOSED SIZE " << untransposed_text.length() << std::endl;
-                std::cout << "INDEX VALUE IS " << i + transposition_key.value()[j] - 1 << std::endl;
-
-                std::cout << "TEXT SIZE " << text.length() << std::endl;
-                std::cout << "INDEX VALUE IS " << i + j << std::endl;
-
                 untransposed_text[i + transposition_key.value()[j] - 1] = text[i + j];
             }
         } else if (cipherType == CipherExtras::REVERSE_TRANSPOSITION) {
@@ -187,13 +178,14 @@ void undoTransposition(CipherExtras cipherType, std::string &text,
 #if DEFAULT_COLUMN_WIDTH != 7
 #error This needs to be changed when the default column width changes
 #endif
-            untransposed_text[i + 6] = text[i + 1];
-            untransposed_text[i + 5] = text[i + 4];
-            untransposed_text[i + 4] = text[i + 0];
-            untransposed_text[i + 3] = text[i + 5];
-            untransposed_text[i + 2] = text[i + 2];
-            untransposed_text[i + 1] = text[i + 6];
-            untransposed_text[i] = text[i + 3];
+
+            untransposed_text[i + 3] = text[i + 6];
+            untransposed_text[i + 6] = text[i + 5];
+            untransposed_text[i + 2] = text[i + 4];
+            untransposed_text[i + 5] = text[i + 3];
+            untransposed_text[i + 0] = text[i + 2];
+            untransposed_text[i + 4] = text[i + 1];
+            untransposed_text[i + 1] = text[i];
         } else {
             emitMessage(FATAL, "applyTransposition: This branch was never supposed to be taken!");
             exit(EXIT_CODES::CIPHER_INVALID);

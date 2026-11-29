@@ -30,7 +30,7 @@ public:
 
     virtual ~Cipher() = default;
 
-    virtual std::string encrypt(std::string &plaintext) = 0;
+    virtual std::string encrypt(std::string plaintext) = 0;
 
     virtual std::string decrypt(std::string &ciphertext) = 0;
 
