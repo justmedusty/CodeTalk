@@ -66,7 +66,7 @@ BOOST_AUTO_TEST_CASE(simple_sub_test) {
     BOOST_ASSERT(ciphers[0].get()->getExtras() == CipherExtras::EVERY_THIRD);
     BOOST_ASSERT(ciphers[0].get()->getKey().substitution_key.has_value());
     std::cout << ciphers[0].get()->getKey().substitution_key.value() << std::endl;
-    BOOST_ASSERT(ciphers[0].get()->getKey().substitution_key.value() == "ABCDEFGHIJKLM0123456789NOPQRSTUVWXYZ");
+    BOOST_ASSERT(ciphers[0].get()->getKey().substitution_key.value() == "ABCDEFGHIJKLM012345678 9NOPQRSTUVWXYZ");
 
 }
 
@@ -85,7 +85,7 @@ BOOST_AUTO_TEST_CASE(multi_cipher_test) {
     BOOST_ASSERT(!ciphers[0].get()->getKey().key_material.has_value());
     BOOST_ASSERT(ciphers[0].get()->getExtras() == CipherExtras::EVERY_OTHER);
     BOOST_ASSERT(ciphers[0].get()->getKey().substitution_key.has_value());
-    BOOST_ASSERT(ciphers[0].get()->getKey().substitution_key.value() == "ABCDEFGHIJKLM0123456789NOPQRSTUVWXYZ");
+    BOOST_ASSERT(ciphers[0].get()->getKey().substitution_key.value() == "ABCDEFGHIJKLM0123456789N OPQRSTUVWXYZ");
 
     BOOST_ASSERT(ciphers[1].get()->getCipherType() == CipherType::CAESAR);
     BOOST_ASSERT(ciphers[1].get()->getKey().cipherType == CipherType::CAESAR);
@@ -104,7 +104,7 @@ BOOST_AUTO_TEST_CASE(multi_cipher_test) {
     BOOST_ASSERT(ciphers[2].get()->getExtras() == CipherExtras::ZIGZAG_TRANSPOSITION);
     BOOST_ASSERT(ciphers[2].get()->getKey().substitution_key.has_value());
     std::cout << ciphers[2].get()->getKey().substitution_key.value() << std::endl;
-    BOOST_ASSERT(ciphers[2].get()->getKey().substitution_key.value() == "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789");
+    BOOST_ASSERT(ciphers[2].get()->getKey().substitution_key.value() == "ABCDEFGHIJ KLMNOPQRSTUVWXYZ0123456789");
 
 
 

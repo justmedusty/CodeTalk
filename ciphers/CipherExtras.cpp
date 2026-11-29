@@ -31,7 +31,7 @@ void applyNullCipher(CipherExtras cipherType, std::string &text) {
 
     uint64_t extra = text.length() % nullFactor != 0 ? nullFactor - (text.length() % nullFactor) : 0;
 
-    auto padded = std::string((text.length() * nullFactor) + extra, '0');
+    auto padded = std::string((text.length() * nullFactor) + extra, ' ');
 
     for (int i = 0; i < padded.size(); i++) {
         if (i % nullFactor == 0) {
@@ -70,7 +70,7 @@ void removeNullCipher(CipherExtras cipherType, std::string &text) {
         }
     }
 
-    auto decoded_text = std::string(text.length() / nullFactor, '0');
+    auto decoded_text = std::string(text.length() / nullFactor, ' ');
     uint64_t counter = 0;
     for (uint64_t i = nullFactor; i < text.length(); i += nullFactor) {
         decoded_text[counter++] = text[i];
@@ -96,7 +96,7 @@ void applyTransposition(CipherExtras cipherType, std::string &text,
 
     uint64_t padding_needed = text.length() % column_width != 0 ? column_width - (text.length() % column_width) : 0;
 
-    auto transposed_text = std::string(text.length() + padding_needed, '0');
+    auto transposed_text = std::string(text.length() + padding_needed, ' ');
 
     for (uint64_t i = 0; i < text.length(); i += column_width) {
 
@@ -148,7 +148,7 @@ void undoTransposition(CipherExtras cipherType, std::string &text,
                                 ? transposition_key.value().size()
                                 : DEFAULT_COLUMN_WIDTH;
 
-    auto untransposed_text = std::string(text.length(), '0');
+    auto untransposed_text = std::string(text.length(), ' ');
 
     for (uint64_t i = 0; i < text.length(); i += column_width) {
 

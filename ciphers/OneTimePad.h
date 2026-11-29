@@ -29,7 +29,7 @@ public:
                 "OneTimePadCipher::encrypt() : Key length is too small! Key length must be at least as long as the message!");
             exit(EXIT_CODES::KEY_INVALID);
         }
-        std::string encrypted = std::string(plaintext.length(), '0');
+        std::string encrypted = std::string(plaintext.length(), ' ');
 
         for (size_t i = 0; i < plaintext.length(); i++) {
             encrypted[i] = CHARACTER_MAP[(getCharacterPosition(&plaintext[i]) + this->key.key_material.value()[i]) %
@@ -52,7 +52,7 @@ public:
             exit(EXIT_CODES::KEY_INVALID);
         }
 
-        std::string plaintext = std::string(ciphertext.length(), '0');
+        std::string plaintext = std::string(ciphertext.length(), ' ');
 
         for (size_t i = 0; i < plaintext.length(); i++) {
             plaintext[i] = CHARACTER_MAP[(getCharacterPosition(&ciphertext[i]) + (
@@ -75,7 +75,7 @@ public:
         uint64_t local_index = 0;
         for (uint64_t i = 0; i < num_values; i++) {
             current_size = 0;
-            std::string current_shift_value = std::string(2, '0');
+            std::string current_shift_value = std::string(2, ' ');
             while (key[index] != BREAK_CHAR) {
 
                 if (index == key.length()) {

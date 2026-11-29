@@ -12,10 +12,10 @@ public:
     SimpleSubstitutionCipher() {
         this->setCipherType(CipherType::SIMPLE_SUBSTITUTION);
         this->key = CipherKey(CipherType::SIMPLE_SUBSTITUTION);
-        this->key.substitution_key = std::string(1, '0');
+        this->key.substitution_key = std::string(1, ' ');
     }
     std::string encrypt(std::string &plaintext) override {
-        std::string ciphertext = std::string(plaintext.length(), '0');
+        std::string ciphertext = std::string(plaintext.length(), ' ');
 
         for (uint64_t i = 0; i < plaintext.length(); i++) {
             uint64_t basePos = getCharacterPositon(plaintext.at(i));
@@ -26,7 +26,7 @@ public:
     }
 
     std::string decrypt(std::string &ciphertext) override {
-        std::string plaintext = std::string(ciphertext.length(), '0');
+        std::string plaintext = std::string(ciphertext.length(), ' ');
 
         for (uint64_t i = 0; i < ciphertext.length(); i++) {
             uint64_t cipherPos = this->getCharacterPositon(ciphertext.at(i));
@@ -37,7 +37,7 @@ public:
     }
 
     void parseKey(std::string &key) override {
-        std::string keyMap = std::string(CHARACTER_MAP_LENGTH, '0');
+        std::string keyMap = std::string(CHARACTER_MAP_LENGTH, ' ');
         uint64_t start = key.find("->\"") + sizeof("->\"" ) - 1;
         std::string substring = key.substr(start, key.length() - start - 1 /* Exclude the trailing quotation mark*/);
 
