@@ -5,6 +5,7 @@
 #include "CipherFileParser.h"
 #include <format>
 #include <fstream>
+#include <stack>
 
 #include "../ciphers/Caesar.h"
 #include "../ciphers/SimpleSubsitution.h"
@@ -87,31 +88,117 @@ CipherExtras Parser::parseCipherExtras(std::string line) {
     exit(EXIT_CODES::CIPHER_INVALID);
 }
 
-std::vector<uint8_t> Parser::parseColumnarTranspositionKey(std::string& line) {
+void validateTranspositionalKey(uint64_t num_columns, std::vector<uint8_t> &key) {
+    //This can be optimized later
+    for (uint64_t i = 0; i < num_columns; i++) {
+        for (uint64_t j = 0; j < key.size(); j++) {
+            if (i == key[j]) {
+                goto good;
+            }
+
+            if (j == key.size() - 1) {
+                goto bad;
+            }
+        }
+
+    good:
+        continue;
+    bad:
+        emitMessage(ERROR, std::format(
+                        "CipherFileParser::validateTranspositionalKey(): the value {} is not found in the key, all values up until {} must be present!",
+                        i, num_columns));
+    }
+}
+
+std::vector<uint8_t> Parser::parseColumnarTranspositionKey(std::string &line) {
     //example COLUMNAR_TRANSPOSITION(5:4,1,3,2,5)
     uint64_t index = line.find('(') + 1;
-    std::string key = line.substr(index,line.length() - index);
+    std::string key = line.substr(index, line.length() - index);
 
     int64_t num_elements = 0;
+    std::vector<uint8_t> transpositional_keys;
 
     uint64_t key_index = 0;
     bool in_key = false;
     for (uint64_t i = 0; i < key.length(); i++) {
-
         if (key[i] == '(' || key[i] == ')') {
             continue;
         }
 
         if (!in_key) {
-            std::string elements_value_string = key.substr(i,key.find(':'));
-            num_elements = std::strtoll(elements_value_string.c_str(), reinterpret_cast<char **>(reinterpret_cast<uint64_t>(elements_value_string.c_str()) + elements_value_string.length()), 10);
+            std::string elements_value_string = key.substr(i, key.length() - key.find(':') - i);
+            errno = 0;
+            num_elements = std::strtoll(elements_value_string.c_str(),
+                                        reinterpret_cast<char **>(
+                                            reinterpret_cast<uint64_t>(elements_value_string.c_str()) +
+                                            elements_value_string.length()), 10);
 
-            if (num_elements < 0) {
-
+            if (num_elements == 0) {
+                emitMessage(ERROR, std::format("Parser::parseColumnarTranspositionKey: Could not parse {} as key",
+                                               key));
+                exit(EXIT_CODES::KEY_INVALID);
             }
 
+            if (errno == ERANGE) {
+                //strtoll sets ERANGE when the value is out of range
+                emitMessage(ERROR, std::format("Parser::parseColumnarTranspositionKey: Num Elements {} is out of range",
+                                               key));
+                exit(EXIT_CODES::KEY_INVALID);
+            }
+
+            if (num_elements < MIN_TRANSPOSITIONAL_COLUMNS || num_elements > MAX_TRANSPOSITIONAL_COLUMNS) {
+                emitMessage(ERROR, std::format(
+                                "Parser::parseColumnarTranspositionKey: Num Elements {} is not valid, should be between {} and {}",
+                                key,MIN_TRANSPOSITIONAL_COLUMNS,MAX_TRANSPOSITIONAL_COLUMNS));
+                exit(EXIT_CODES::KEY_INVALID);
+            }
+
+            while (key[i++] != ':') {
+                //jump ahead to the key material
+            }
+            in_key = true;
+        }
+
+
+        if (in_key) {
+            uint64_t next_position;
+            uint64_t str_index = i + 1;
+            while (key[str_index] != ',' || key[str_index] == ')') {
+                str_index++;
+            }
+            std::string current_value = line.substr(i, index - i);
+
+            errno = 0;
+
+            uint64_t column_value = std::strtoll(current_value.c_str(), reinterpret_cast<char **>(
+                                                     reinterpret_cast<uint64_t>(current_value.c_str()) +
+                                                     current_value.length()), 10);
+
+            if (num_elements == 0) {
+                emitMessage(ERROR, std::format("Parser::parseColumnarTranspositionKey: Could not parse {} as key",
+                                               key));
+                exit(EXIT_CODES::KEY_INVALID);
+            }
+
+            if (errno == ERANGE) {
+                //strtoll sets ERANGE when the value is out of range
+                emitMessage(ERROR, std::format("Parser::parseColumnarTranspositionKey: Num Elements {} is out of range",
+                                               key));
+                exit(EXIT_CODES::KEY_INVALID);
+            }
+
+            if (num_elements < 1 || num_elements < column_value) {
+                emitMessage(ERROR, std::format(
+                                "Parser::parseColumnarTranspositionKey: Column value {} is not valid, should be between 1 and {}",
+                                column_value, num_elements));
+                exit(EXIT_CODES::KEY_INVALID);
+            }
+
+            transpositional_keys.push_back(column_value);
         }
     }
+
+    return transpositional_keys;
 }
 
 uint64_t Parser::getNumEntries() {
@@ -120,22 +207,36 @@ uint64_t Parser::getNumEntries() {
         emitMessage(FATAL, std::format("getNumEntries: Could not open file {}", this->cipherFile));
         exit(EXIT_CODES::FILE_NOT_FOUND);
     }
+    std::stack<std::string> stack;
     std::string line;
     uint64_t cipherStartCount = 0;
     uint64_t cipherEndCount = 0;
     while (std::getline(entryFile, line)) {
         if (line == "CIPHER_START") {
-            cipherStartCount++;
+            if (stack.top() == "CIPHER_START") {
+                emitMessage(
+                    ERROR,
+                    "getNumEntries: Not all CIPHER_START/CIPHER_END tags are valid, some are opened without closing the previous");
+                exit(EXIT_CODES::CIPHER_INVALID);
+            }
+            stack.push(line);
         }
 
         if (line == "CIPHER_END") {
+            if (stack.top() == "CIPHER_START") {
+                emitMessage(
+                    ERROR,
+                    "getNumEntries: Not all CIPHER_START/CIPHER_END tags are valid, some are closed without opening the previous");
+                exit(EXIT_CODES::CIPHER_INVALID);
+            }
+            stack.pop(); // pop the CIPHER_START off
             cipherEndCount++;
         }
     }
 
     if (cipherStartCount != cipherEndCount) {
         emitMessage(
-            FATAL, "getNumEntries: Not all CIPHER_START/CIPHER_END tags are valid, some are unopened or unclosed");
+            ERROR, "getNumEntries: Not all CIPHER_START/CIPHER_END tags are valid, some are unopened or unclosed");
         exit(EXIT_CODES::CIPHER_INVALID);
     }
 
@@ -150,7 +251,7 @@ uint64_t Parser::getNumEntries() {
 }
 
 
-std::unique_ptr<Cipher> Parser::parseEntry(uint64_t cipherNum) {
+void Parser::parseEntry(uint64_t cipherNum) {
     std::ifstream entryFile(this->cipherFile);
 
     if (!entryFile.is_open()) {
@@ -208,6 +309,10 @@ std::unique_ptr<Cipher> Parser::parseEntry(uint64_t cipherNum) {
     }
 }
 
+void Parser::extractCiphers(std::vector<std::unique_ptr<Cipher> > &newCipherLocation) {
+    newCipherLocation = std::move(this->ciphers);
+}
+
 void Parser::parse() {
     if (!std::filesystem::exists(this->cipherFile)) {
         emitMessage(FATAL, std::format("The file being passed {} does not exist", this->cipherFile));
@@ -217,5 +322,6 @@ void Parser::parse() {
     uint64_t numCiphers = getNumEntries();
 
     for (uint64_t i = 0; i < numCiphers; i++) {
+        this->parseEntry(i);
     }
 }

@@ -8,6 +8,10 @@
 
 class SimpleSubstitutionCipher : public Cipher {
 public:
+
+    SimpleSubstitutionCipher() {
+        this->setCipherType(CipherType::SIMPLE_SUBSTITUTION);
+    }
     std::string encrypt(std::string &plaintext) override {
         std::string ciphertext = std::string(plaintext.length(), '0');
 

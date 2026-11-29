@@ -72,7 +72,8 @@ public:
 
 protected:
     CipherKey key;
-    CipherType type = CipherType::UNKNOWN;
+    CipherType type;
+    CipherExtras extras;
     std::string inBuffer;
     std::string outBuffer;
 };

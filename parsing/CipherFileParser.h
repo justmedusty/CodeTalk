@@ -6,7 +6,10 @@
 #define CODETALK_CIPHERFILEPARSER_H
 #include <filesystem>
 #include "../ciphers/Cipher.h"
+#include "../ciphers/CipherKey.h"
 
+#define MIN_TRANSPOSITIONAL_COLUMNS 2
+#define MAX_TRANSPOSITIONAL_COLUMNS 50 //arbitrary but should be fine as a limit
 //String definitions used for parsing cipher files
 #define CAESAR_STRING "CAESAR"
 #define SIMPLE_SUBSTITUTION_STRING "SIMPLE_SUBSTITUTION"
@@ -37,15 +40,15 @@ public:
         this->cipherFile = std::move(cipherFile);
     };
     bool stacked_ciphers;
-
+    void extractCiphers(std::vector<std::unique_ptr<Cipher>>& ciphers);
     void parse();
 
 private:
 
     uint64_t getNumEntries();
-    std::unique_ptr<Cipher> parseEntry(uint64_t cipherNum);
+    void parseEntry(uint64_t cipherNum);
     std::vector<uint8_t> parseColumnarTranspositionKey(std::string& line);
-    Cipher *parseCipherType(std::string line);
+    static Cipher *parseCipherType(std::string line);
     void parseCipherKey(std::string line,uint64_t cipherNum);
     CipherExtras parseCipherExtras(std::string line);
 

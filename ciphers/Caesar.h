@@ -6,8 +6,13 @@
 #define CODETALK_CAESAR_H
 #include "Cipher.h"
 
+
 class CaesarCipher : public Cipher {
 public:
+
+    CaesarCipher() {
+        this->setCipherType(CipherType::CAESAR);
+    }
     std::string encrypt(std::string &plaintext) override {
         if (this->key.key_material.has_value()) {
             uint32_t shift = this->key.key_material.value()[0];
@@ -43,13 +48,22 @@ public:
 
     void parseKey(std::string &key) override {
         uint64_t shift_key = 0;
+        errno = 0;
         if ((shift_key = std::strtol(key.c_str(), reinterpret_cast<char **>((uint64_t) (key.c_str() + key.length())),
-                                     10) < 0)) {
+                                     10) <= 0)) {
             emitMessage(FATAL, std::format("Caesar.h parseKey(): Could not parse key {}", key));
             exit(EXIT_CODES::KEY_INVALID);
         }
 
-        if (shift_key < CHARACTER_MAP_LENGTH) {
+
+        if (errno == ERANGE) {
+            //strtoll sets ERANGE when the value is out of range
+            emitMessage(ERROR, std::format("Parser::parseColumnarTranspositionKey: Num Elements {} is out of range",
+                                           key));
+            exit(EXIT_CODES::KEY_INVALID);
+        }
+
+        if (shift_key > CHARACTER_MAP_LENGTH) {
             emitMessage(FATAL, std::format("Caesar.h parseKey(): Invalid shift key {}", shift_key));
             exit(EXIT_CODES::KEY_INVALID);
         }

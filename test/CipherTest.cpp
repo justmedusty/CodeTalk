@@ -12,13 +12,14 @@
 BOOST_AUTO_TEST_CASE(test_caesar_cipher) {
     std::string test_string = "Hello";
 
-    CaesarCipher cipher {};
-
     Parser parser {"../examples/CaesarCipher1"};
     parser.parse();
 
+    std::vector<std::unique_ptr<Cipher>> ciphers;
 
+    parser.extractCiphers(ciphers);
 
+    BOOST_ASSERT(ciphers[0].get()->getCipherType() == CipherType::CAESAR);
 
 
 }

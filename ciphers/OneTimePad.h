@@ -16,6 +16,10 @@ inline std::string NUMERIC = "0123456789";
 
 class OneTimePadCipher : public Cipher {
 public:
+    OneTimePadCipher() {
+        this->setCipherType(CipherType::ONE_TIME_PAD);
+    }
+
     std::string encrypt(std::string &plaintext) override {
         if (this->key.key_material.value().size() < plaintext.length()) {
             emitMessage(
