@@ -26,14 +26,14 @@ static std::string level2string(MessageLevel level) {
     switch (level) {
         case MessageLevel::DEBUG: return "DEBUG";
         case MessageLevel::INFO: return "INFO";
-        case MessageLevel::ERROR: return "ERROR";
         case MessageLevel::WARNING: return "WARNING";
+        case MessageLevel::ERROR: return "ERROR";
+        case MessageLevel::FATAL: return "FATAL";
         default: return "UNKNOWN";
     }
 }
 
-void emitMessage(MessageLevel level, const std::string& message) {
-
+void emitMessage(MessageLevel level, const std::string &message) {
     if (level < applicationLogLevel) {
         return;
     }

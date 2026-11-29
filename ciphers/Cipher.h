@@ -62,12 +62,24 @@ public:
         return this->type;
     }
 
+    CipherKey &getKey() {
+        return this->key;
+    }
+
+    CipherExtras &getExtras() {
+        return this->extras;
+    }
+
     void setCipherType(CipherType cipher_type) {
         this->type = cipher_type;
     }
 
     void setKey(CipherKey cipher_key) {
         this->key = cipher_key;
+    }
+
+    void setExtras(CipherExtras cipher_extras) {
+        this->extras = cipher_extras;
     }
 
 protected:

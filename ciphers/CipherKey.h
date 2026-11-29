@@ -16,6 +16,10 @@ class CipherKey {
 public:
     CipherKey() = default;
 
+    CipherKey(const CipherType type) {
+        this->cipherType = type;
+    }
+
     ~CipherKey() = default;
 
     CipherType cipherType;

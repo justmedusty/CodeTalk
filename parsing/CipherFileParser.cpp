@@ -285,6 +285,7 @@ void Parser::parseEntry(uint64_t cipherNum) {
             this->ciphers[cipherNum] = std::unique_ptr<Cipher>(parseCipherType(line));
             in_cipher = false;
             in_key = true;
+            in_cipher_definition = false;
             continue;
         }
 
@@ -296,7 +297,8 @@ void Parser::parseEntry(uint64_t cipherNum) {
         }
 
         if (in_cipher_extras) {
-            parseCipherExtras(line);
+            this->ciphers[cipherNum].get()->setExtras(parseCipherExtras(line));
+            in_cipher_extras = false;
         }
 
         if (this->stacked_ciphers) {

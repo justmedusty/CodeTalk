@@ -20,5 +20,8 @@ BOOST_AUTO_TEST_CASE(test_caesar_cipher) {
     parser.extractCiphers(ciphers);
 
     BOOST_ASSERT(ciphers[0].get()->getCipherType() == CipherType::CAESAR);
+    BOOST_ASSERT(ciphers[0].get()->getKey().cipherType == CipherType::CAESAR);
+    BOOST_ASSERT(ciphers[0].get()->getKey().key_material.value()[0] == 10);
+    BOOST_ASSERT(ciphers[0].get()->getExtras() == CipherExtras::EVERY_OTHER);
 
 }
