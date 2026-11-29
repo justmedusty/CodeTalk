@@ -25,7 +25,7 @@ add_executable(CodeTalk main.cpp
 )
 
 add_executable(CodeTalkCipherTest
-        test/CipherTest.cpp)
+        test/CipherParsingTest.cpp)
 
 target_link_libraries(CodeTalkCipherTest PRIVATE
         CodeTalkCore

@@ -66,7 +66,7 @@ CipherExtras Parser::parseCipherExtras(std::string line) {
         exit(EXIT_CODES::CIPHER_INVALID);
     }
 
-    if (line.ends_with("TRANSPOSITION")) {
+    if (line.contains("TRANSPOSITION")) {
         //This is a transposition cipher
         if (line == ZIGZAG_TRANSPOSITION_STRING) {
             return ZIGZAG_TRANSPOSITION;
@@ -76,12 +76,16 @@ CipherExtras Parser::parseCipherExtras(std::string line) {
             return REVERSE_TRANSPOSITION;
         }
 
-        if (line == COLUMNAR_TRANSPOSITION_STRING) {
+        if (line.starts_with(COLUMNAR_TRANSPOSITION_STRING)) {
             return COLUMNAR_TRANSPOSITION;
         }
 
         emitMessage(ERROR, std::format("Parser::parseCipherExtras: Unknown Transposition CipherExtras {}", line));
         exit(EXIT_CODES::CIPHER_INVALID);
+    }
+
+    if (line == "NONE") {
+        return NONE;
     }
 
     emitMessage(ERROR, std::format("Parser::parseCipherExtras: Unknown CipherExtras {}", line));
@@ -213,23 +217,26 @@ uint64_t Parser::getNumEntries() {
     uint64_t cipherEndCount = 0;
     while (std::getline(entryFile, line)) {
         if (line == "CIPHER_START") {
-            if (stack.top() == "CIPHER_START") {
+            if (!stack.empty() && stack.top() == "CIPHER_START") {
                 emitMessage(
                     ERROR,
                     "getNumEntries: Not all CIPHER_START/CIPHER_END tags are valid, some are opened without closing the previous");
                 exit(EXIT_CODES::CIPHER_INVALID);
             }
             stack.push(line);
+            cipherStartCount++;
         }
 
         if (line == "CIPHER_END") {
-            if (stack.top() == "CIPHER_START") {
+            stack.pop(); // pop the CIPHER_START off
+
+            if (!stack.empty() && stack.top() == "CIPHER_START") {
                 emitMessage(
                     ERROR,
                     "getNumEntries: Not all CIPHER_START/CIPHER_END tags are valid, some are closed without opening the previous");
                 exit(EXIT_CODES::CIPHER_INVALID);
             }
-            stack.pop(); // pop the CIPHER_START off
+
             cipherEndCount++;
         }
     }

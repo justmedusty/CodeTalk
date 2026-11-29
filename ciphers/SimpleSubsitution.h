@@ -11,6 +11,8 @@ public:
 
     SimpleSubstitutionCipher() {
         this->setCipherType(CipherType::SIMPLE_SUBSTITUTION);
+        this->key = CipherKey(CipherType::SIMPLE_SUBSTITUTION);
+        this->key.substitution_key = std::string(1, '0');
     }
     std::string encrypt(std::string &plaintext) override {
         std::string ciphertext = std::string(plaintext.length(), '0');
@@ -36,12 +38,12 @@ public:
 
     void parseKey(std::string &key) override {
         std::string keyMap = std::string(CHARACTER_MAP_LENGTH, '0');
-        uint64_t start = key.find("->\"") + sizeof("->\"");
+        uint64_t start = key.find("->\"") + sizeof("->\"" ) - 1;
         std::string substring = key.substr(start, key.length() - start - 1 /* Exclude the trailing quotation mark*/);
 
         if (substring.length() != CHARACTER_MAP_LENGTH) {
             emitMessage(FATAL, std::format("SimpleSubstitutionCipher::parseKey(): Invalid key length {}",
-                                           key.length()));
+                                           substring.length()));
             exit(EXIT_CODES::KEY_INVALID);
         }
 
@@ -52,6 +54,8 @@ public:
                 exit(EXIT_CODES::KEY_INVALID);
             }
         }
+
+        this->key.substitution_key = std::move(substring);
     }
 
 private:

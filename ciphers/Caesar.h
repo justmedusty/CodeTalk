@@ -9,13 +9,12 @@
 
 class CaesarCipher : public Cipher {
 public:
-
     CaesarCipher() {
         this->setCipherType(CipherType::CAESAR);
         this->key = CipherKey(CipherType::CAESAR);
-        this->key.key_material =std::vector<uint8_t>();
-        this->key.key_material.value().resize(1); // 1 for CAESAR cipher
+        this->key.key_material = std::vector<uint8_t>();
     }
+
     std::string encrypt(std::string &plaintext) override {
         if (this->key.key_material.has_value()) {
             uint32_t shift = this->key.key_material.value()[0];
@@ -52,8 +51,9 @@ public:
     void parseKey(std::string &key) override {
         uint64_t shift_key = 0;
         errno = 0;
-        shift_key = std::strtoll(key.c_str(), reinterpret_cast<char **>(reinterpret_cast<uint64_t>(key.c_str() + key.length())),
-                                     10);
+        shift_key = std::strtoll(key.c_str(),
+                                 reinterpret_cast<char **>(reinterpret_cast<uint64_t>(key.c_str() + key.length())),
+                                 10);
         if (shift_key <= 0) {
             emitMessage(FATAL, std::format("Caesar.h parseKey(): Could not parse key {}", key));
             exit(EXIT_CODES::KEY_INVALID);
@@ -73,7 +73,7 @@ public:
         }
 
         if (this->key.key_material.has_value()) {
-            this->key.key_material.value()[0] = shift_key;
+            this->key.key_material.value().push_back(shift_key);
         } else {
             emitMessage(FATAL, "CaesarCipher::parseKey(): Invalid key type or key not set!");
             exit(EXIT_CODES::KEY_INVALID);

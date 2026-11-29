@@ -18,6 +18,8 @@ class OneTimePadCipher : public Cipher {
 public:
     OneTimePadCipher() {
         this->setCipherType(CipherType::ONE_TIME_PAD);
+        this->key = CipherKey(CipherType::ONE_TIME_PAD);
+        this->key.key_material = std::vector<uint8_t>();
     }
 
     std::string encrypt(std::string &plaintext) override {
@@ -68,13 +70,18 @@ public:
         }
         std::string current_value;
         uint64_t index = 0;
-        uint64_t num_values = std::ranges::count(key,BREAK_CHAR);
+        uint64_t num_values = std::ranges::count(key,BREAK_CHAR) + 1;
         uint64_t current_size = 0;
-
+        uint64_t local_index = 0;
         for (uint64_t i = 0; i < num_values; i++) {
-            std::string current_shift_value = std::string(2, '0');
             current_size = 0;
+            std::string current_shift_value = std::string(2, '0');
             while (key[index] != BREAK_CHAR) {
+
+                if (index == key.length()) {
+                    break;
+                }
+
                 if (current_size > 2) {
                     emitMessage(ERROR, std::format(
                                     "OneTimePadCipher::parseKey(): Discovered an invalid shift value in your OTP key value , it is at the index: ",
@@ -89,16 +96,25 @@ public:
                     exit(EXIT_CODES::KEY_INVALID);
                 }
 
-                current_shift_value[index] = key[index];
-                index++;
+                current_shift_value[local_index++] = key[index];
                 current_size++;
+                index++;
             }
 
+            if (current_size == 1) {
+                //For single digits swap em out so we don't end up with 50 for 5
+                current_shift_value[1] = current_value[0];
+            }
+
+            index++;
+            local_index = 0;
             int64_t shift_value = std::strtoll(current_shift_value.c_str(),
                                                reinterpret_cast<char **>(current_shift_value.c_str()[current_shift_value
                                                    .length()]), 10);
 
-            if (shift_value < 0 || shift_value > CHARACTER_MAP_LENGTH) {
+            std::cout << shift_value << std::endl;
+
+            if (shift_value <= 0 || shift_value > CHARACTER_MAP_LENGTH) {
                 emitMessage(ERROR, std::format("OneTimePadCipher::parseKey(): {} is an invalid shift value!",
                                                shift_value));
                 exit(EXIT_CODES::KEY_INVALID);
