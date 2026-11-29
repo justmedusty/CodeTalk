@@ -104,7 +104,7 @@ void applyTransposition(CipherExtras cipherType, std::string &text,
 
             for (uint64_t j = 0; j < column_width; j++) {
 
-                transposed_text[i + j] = text[i + transposition_key.value()[j]];
+                transposed_text[i + j] = text[i + transposition_key.value()[j - 1]];
             }
 
         } else if (cipherType == CipherExtras::REVERSE_TRANSPOSITION) {
@@ -155,7 +155,7 @@ void undoTransposition(CipherExtras cipherType, std::string &text,
         if (cipherType == CipherExtras::COLUMNAR_TRANSPOSITION) {
 
             for (uint64_t j = 0; j < column_width; j++) {
-                untransposed_text[i + transposition_key.value()[j]] = text[i + j];
+                untransposed_text[i + transposition_key.value()[j - 1]] = text[i + j];
             }
 
         } else if (cipherType == CipherExtras::REVERSE_TRANSPOSITION) {

@@ -54,7 +54,8 @@ void validateTranspositionalKey(uint64_t num_columns, std::vector<uint8_t> &key)
     bad:
         emitMessage(ERROR, std::format(
                         "CipherFileParser::validateTranspositionalKey(): the value {} is not found in the key, all values up until {} must be present!",
-                        i, num_columns));
+                        i + 1, num_columns + 1));
+        exit(EXIT_CODES::KEY_INVALID);
     }
 }
 
@@ -159,6 +160,7 @@ std::vector<uint8_t> Parser::parseColumnarTranspositionKey(const std::string &li
                 exit(EXIT_CODES::KEY_INVALID);
             }
 
+
             while (key[i++] != ':') {
                 //jump ahead to the key material
             }
@@ -167,7 +169,7 @@ std::vector<uint8_t> Parser::parseColumnarTranspositionKey(const std::string &li
 
 
         if (in_key) {
-            uint64_t next_position;
+            uint64_t next_key_value = i;
             while (key[i] == ',' || key[i] == ':') {
                 i++;
             }
@@ -176,13 +178,27 @@ std::vector<uint8_t> Parser::parseColumnarTranspositionKey(const std::string &li
                 return std::move(transpositional_keys);
             }
 
+
+            while (key[next_key_value] != ',' && key[next_key_value] != ')') {
+                next_key_value++;
+            }
+
+            if ((next_key_value - i) > 3) {
+                emitMessage(ERROR, std::format(
+                                "Parse::parseColumnarTranspositionKey(): Your key {} contains too many digits, the maximum column width is {}!",
+                                key,MAX_TRANSPOSITIONAL_COLUMNS));
+                exit(EXIT_CODES::KEY_INVALID);
+            }
+
+
+
             std::string current_value = key.substr(i, key.length() - i);
 
             errno = 0;
 
             uint64_t column_value = std::strtoll(current_value.c_str(), reinterpret_cast<char **>(
                                                      reinterpret_cast<uint64_t>(current_value.c_str()) +
-                                                     current_value.length()), 10);
+                                                     next_key_value), 10);
 
             if (column_value == 0) {
                 emitMessage(ERROR, std::format("Parser::parseColumnarTranspositionKey: Could not parse {} as key",
@@ -204,6 +220,8 @@ std::vector<uint8_t> Parser::parseColumnarTranspositionKey(const std::string &li
                 exit(EXIT_CODES::KEY_INVALID);
             }
 
+
+            i = next_key_value;
             transpositional_keys.push_back(column_value);
         }
     }

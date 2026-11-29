@@ -92,6 +92,12 @@ BOOST_AUTO_TEST_CASE(multi_cipher_test) {
     BOOST_ASSERT(ciphers[1].get()->getKey().key_material.value()[0] == 10);
     BOOST_ASSERT(ciphers[1].get()->getExtras() == CipherExtras::COLUMNAR_TRANSPOSITION);
 
+    BOOST_ASSERT(ciphers[1].get()->getKey().transposition_order.value()[0] = 4);
+    BOOST_ASSERT(ciphers[1].get()->getKey().transposition_order.value()[1] = 1);
+    BOOST_ASSERT(ciphers[1].get()->getKey().transposition_order.value()[2] = 3);
+    BOOST_ASSERT(ciphers[1].get()->getKey().transposition_order.value()[3] = 2);
+    BOOST_ASSERT(ciphers[1].get()->getKey().transposition_order.value()[4] = 5);
+
     BOOST_ASSERT(ciphers[2].get()->getCipherType() == CipherType::SIMPLE_SUBSTITUTION);
     BOOST_ASSERT(ciphers[2].get()->getKey().cipherType == CipherType::SIMPLE_SUBSTITUTION);
     BOOST_ASSERT(!ciphers[2].get()->getKey().key_material.has_value());
