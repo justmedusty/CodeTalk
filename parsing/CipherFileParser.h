@@ -48,7 +48,7 @@ private:
 
     uint64_t getNumEntries();
     void parseEntry(uint64_t cipherNum);
-    std::vector<uint8_t> parseColumnarTranspositionKey(std::string& line);
+    static std::vector<uint8_t> parseColumnarTranspositionKey(const std::string& line);
     static Cipher *parseCipherType(std::string line);
     void parseCipherKey(std::string line,uint64_t cipherNum);
     CipherExtras parseCipherExtras(std::string line);

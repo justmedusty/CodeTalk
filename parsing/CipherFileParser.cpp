@@ -35,6 +35,29 @@ void Parser::parseCipherKey(std::string line, uint64_t cipherNum) {
     this->ciphers[cipherNum].get()->parseKey(line);
 }
 
+
+void validateTranspositionalKey(uint64_t num_columns, std::vector<uint8_t> &key) {
+    //This can be optimized later
+    for (uint64_t i = 0; i < num_columns; i++) {
+        for (uint64_t j = 0; j < key.size(); j++) {
+            if (i == key[j]) {
+                goto good;
+            }
+
+            if (j == key.size() - 1) {
+                goto bad;
+            }
+        }
+
+        good:
+            continue;
+        bad:
+            emitMessage(ERROR, std::format(
+                            "CipherFileParser::validateTranspositionalKey(): the value {} is not found in the key, all values up until {} must be present!",
+                            i, num_columns));
+    }
+}
+
 CipherExtras Parser::parseCipherExtras(std::string line) {
     if (line.starts_with("EVERY_")) {
         //This is a null cipher extra
@@ -92,29 +115,8 @@ CipherExtras Parser::parseCipherExtras(std::string line) {
     exit(EXIT_CODES::CIPHER_INVALID);
 }
 
-void validateTranspositionalKey(uint64_t num_columns, std::vector<uint8_t> &key) {
-    //This can be optimized later
-    for (uint64_t i = 0; i < num_columns; i++) {
-        for (uint64_t j = 0; j < key.size(); j++) {
-            if (i == key[j]) {
-                goto good;
-            }
 
-            if (j == key.size() - 1) {
-                goto bad;
-            }
-        }
-
-    good:
-        continue;
-    bad:
-        emitMessage(ERROR, std::format(
-                        "CipherFileParser::validateTranspositionalKey(): the value {} is not found in the key, all values up until {} must be present!",
-                        i, num_columns));
-    }
-}
-
-std::vector<uint8_t> Parser::parseColumnarTranspositionKey(std::string &line) {
+std::vector<uint8_t> Parser::parseColumnarTranspositionKey(const std::string &line) {
     //example COLUMNAR_TRANSPOSITION(5:4,1,3,2,5)
     uint64_t index = line.find('(') + 1;
     std::string key = line.substr(index, line.length() - index);
@@ -170,7 +172,7 @@ std::vector<uint8_t> Parser::parseColumnarTranspositionKey(std::string &line) {
             while (key[str_index] != ',' || key[str_index] == ')') {
                 str_index++;
             }
-            std::string current_value = line.substr(i, index - i);
+            std::string current_value = line.substr(str_index, index - i);
 
             errno = 0;
 
@@ -178,9 +180,9 @@ std::vector<uint8_t> Parser::parseColumnarTranspositionKey(std::string &line) {
                                                      reinterpret_cast<uint64_t>(current_value.c_str()) +
                                                      current_value.length()), 10);
 
-            if (num_elements == 0) {
+            if (column_value == 0) {
                 emitMessage(ERROR, std::format("Parser::parseColumnarTranspositionKey: Could not parse {} as key",
-                                               key));
+                                               current_value));
                 exit(EXIT_CODES::KEY_INVALID);
             }
 
@@ -202,7 +204,7 @@ std::vector<uint8_t> Parser::parseColumnarTranspositionKey(std::string &line) {
         }
     }
 
-    return transpositional_keys;
+    return std::move(transpositional_keys);
 }
 
 uint64_t Parser::getNumEntries() {
@@ -273,11 +275,14 @@ void Parser::parseEntry(uint64_t cipherNum) {
     bool in_cipher_extras = false;
     uint64_t cipherCount = 0;
 
+
     while (std::getline(entryFile, line)) {
-        //Handle comments
-        if (line.starts_with('#')) {
+
+        //Handle comments and arbitrary spacing
+        if (line.starts_with('#') || line.empty()) {
             continue;
         }
+
 
 
         if (this->stacked_ciphers) {
@@ -288,24 +293,34 @@ void Parser::parseEntry(uint64_t cipherNum) {
             }
         }
 
-        if (in_cipher_definition) {
-            this->ciphers[cipherNum] = std::unique_ptr<Cipher>(parseCipherType(line));
-            in_cipher = false;
-            in_key = true;
-            in_cipher_definition = false;
-            continue;
-        }
+        if (cipherCount == cipherNum) {
 
-        if (in_key) {
-            this->ciphers[cipherNum].get()->parseKey(line);
-            in_key = false;
-            in_cipher_extras = true;
-            continue;
-        }
+            if (in_cipher_definition) {
+                this->ciphers[cipherNum] = std::unique_ptr<Cipher>(parseCipherType(line));
+                in_cipher = false;
+                in_key = true;
+                in_cipher_definition = false;
+                continue;
+            }
 
-        if (in_cipher_extras) {
-            this->ciphers[cipherNum].get()->setExtras(parseCipherExtras(line));
-            in_cipher_extras = false;
+            if (in_key) {
+                this->ciphers[cipherNum].get()->parseKey(line);
+                in_key = false;
+                in_cipher_extras = true;
+                continue;
+            }
+
+            if (in_cipher_extras) {
+                this->ciphers[cipherNum].get()->setExtras(parseCipherExtras(line));
+
+                if (this->ciphers[cipherNum].get()->getExtras() == CipherExtras::COLUMNAR_TRANSPOSITION) {
+                    this->parseColumnarTranspositionKey(line);
+                    validateTranspositionalKey(this->ciphers[cipherNum].get()->getKey().transposition_order.value().size(),this->ciphers[cipherNum].get()->getKey().transposition_order.value());
+                }
+
+                in_cipher_extras = false;
+                return;
+            }
         }
 
         if (this->stacked_ciphers) {
