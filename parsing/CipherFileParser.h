@@ -38,6 +38,7 @@ public:
     explicit Parser(std::filesystem::path cipherFile) {
         this->stacked_ciphers = false; //assumes not stacked
         this->cipherFile = std::move(cipherFile);
+        this->ciphers = std::vector<std::unique_ptr<Cipher> >();
     };
     bool stacked_ciphers;
     void extractCiphers(std::vector<std::unique_ptr<Cipher>>& ciphers);

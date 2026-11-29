@@ -320,6 +320,7 @@ void Parser::parse() {
     }
 
     uint64_t numCiphers = getNumEntries();
+    this->ciphers.resize(numCiphers);
 
     for (uint64_t i = 0; i < numCiphers; i++) {
         this->parseEntry(i);

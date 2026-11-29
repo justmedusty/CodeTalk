@@ -21,5 +21,4 @@ BOOST_AUTO_TEST_CASE(test_caesar_cipher) {
 
     BOOST_ASSERT(ciphers[0].get()->getCipherType() == CipherType::CAESAR);
 
-
 }
