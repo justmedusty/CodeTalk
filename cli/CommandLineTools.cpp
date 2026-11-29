@@ -7,7 +7,7 @@
 #include <iostream>
 #include <ostream>
 
-MessageLevel applicationLogLevel = MessageLevel::ERROR;
+MessageLevel applicationLogLevel = MessageLevel::DEBUG;
 
 void printHelp() {
     std::cout <<

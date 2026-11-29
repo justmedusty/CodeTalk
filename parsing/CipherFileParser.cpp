@@ -135,10 +135,9 @@ std::vector<uint8_t> Parser::parseColumnarTranspositionKey(const std::string &li
         if (!in_key) {
             std::string elements_value_string = key.substr(i, key.length() - key.find(':') - i);
             errno = 0;
+            char *endptr;
             num_elements = std::strtoll(elements_value_string.c_str(),
-                                        reinterpret_cast<char **>(
-                                            reinterpret_cast<uint64_t>(elements_value_string.c_str()) +
-                                            elements_value_string.length()), 10);
+                                        &endptr, 10);
 
             if (num_elements == 0) {
                 emitMessage(ERROR, std::format("Parser::parseColumnarTranspositionKey: Could not parse {} as key",
@@ -191,14 +190,11 @@ std::vector<uint8_t> Parser::parseColumnarTranspositionKey(const std::string &li
             }
 
 
-
             std::string current_value = key.substr(i, key.length() - i);
 
             errno = 0;
-
-            uint64_t column_value = std::strtoll(current_value.c_str(), reinterpret_cast<char **>(
-                                                     reinterpret_cast<uint64_t>(current_value.c_str()) +
-                                                     next_key_value), 10);
+            char *endptr;
+            uint64_t column_value = std::strtoll(current_value.c_str(), &endptr, 10);
 
             if (column_value == 0) {
                 emitMessage(ERROR, std::format("Parser::parseColumnarTranspositionKey: Could not parse {} as key",

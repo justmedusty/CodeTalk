@@ -27,6 +27,26 @@ BOOST_AUTO_TEST_CASE(test_caesar_cipher_encryption) {
     BOOST_ASSERT(output == input);
 }
 
+BOOST_AUTO_TEST_CASE(test_caesar_cipher_encryption2) {
+    Parser parser{"../examples/CaesarCipher2"};
+    parser.parse();
+
+    std::vector<std::unique_ptr<Cipher> > ciphers;
+
+    parser.extractCiphers(ciphers);
+
+    std::string input = "Hello!";
+
+    auto cipher = ciphers[0].get();
+    std::string output = cipher->encrypt(input);
+
+    BOOST_ASSERT(output != input);
+    std::cout << "test_caesar_cipher_encryption: output is : " << output << std::endl;
+    output = cipher->decrypt(output);
+    std::cout << "test_caesar_cipher_encryption: decryption output is : " << output << std::endl;
+    BOOST_ASSERT(output == input);
+}
+
 BOOST_AUTO_TEST_CASE(test_one_time_pad_cipher_encryption) {
     Parser parser{"../examples/OneTimePad1"};
     parser.parse();
@@ -65,4 +85,40 @@ BOOST_AUTO_TEST_CASE(test_simple_sub_cipher) {
     output = cipher->decrypt(output);
     std::cout << "test_simple_sub_cipher: decryption output is : " << output << std::endl;
     BOOST_ASSERT(output == input);
+}
+
+BOOST_AUTO_TEST_CASE(test_multi_cipher) {
+    Parser parser{"../examples/StackedCipher1"};
+    parser.parse();
+
+    std::vector<std::unique_ptr<Cipher> > ciphers;
+
+    parser.extractCiphers(ciphers);
+    std::string original = "Hello!";
+    std::string input = "Hello!";
+    std::string output;
+
+    for (const auto & i : ciphers) {
+        std::cout << "ENCRYPT" << std::endl;
+        const auto cipher = i.get();
+        input = cipher->encrypt(input);
+        for (const auto &c : input){
+            if (!CHARACTER_MAP.contains(c)) {
+                std::cout << c << " IS NOT A VALID CHARACTER" << std::endl;
+                std::cout << (uint64_t) c << std::endl;
+            }
+        }
+    }
+
+    BOOST_ASSERT(input != original);
+    std::cout << "test_simple_sub_cipher: output is : " << input << std::endl;
+
+    for (int64_t i = ciphers.size() - 1; i >= 0; i--) {
+        std::cout << "DECRYPT" << std::endl;
+        auto cipher = ciphers[i].get();
+        output = cipher->decrypt(input);
+    }
+
+    std::cout << "test_simple_sub_cipher: decryption output is : " << output << std::endl;
+    BOOST_ASSERT(output == original);
 }

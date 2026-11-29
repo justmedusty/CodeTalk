@@ -10,6 +10,7 @@
 #include "Cipher.h"
 #include "../CodeTalk.h"
 #include "../cli/CommandLineTools.h"
+#include "../ciphers/CipherExtras.h"
 
 #define BREAK_CHAR '-'
 inline std::string NUMERIC = "0123456789";
@@ -36,10 +37,47 @@ public:
                                          CHARACTER_MAP_LENGTH];
         }
 
+        switch (this->getExtras()) {
+            case NONE:
+                break;
+            case EVERY_OTHER:
+            case EVERY_THIRD:
+            case EVERY_FOURTH:
+            case EVERY_FIFTH:
+            case EVERY_SIXTH:
+            case EVERY_SEVENTH:
+                applyNullCipher(this->getExtras(), encrypted);
+                break;
+            case REVERSE_TRANSPOSITION:
+            case ZIGZAG_TRANSPOSITION:
+            case COLUMNAR_TRANSPOSITION:
+                applyTransposition(this->getExtras(), encrypted,this->key.transposition_order);
+                break;
+        }
+
         return std::move(encrypted);
     }
 
     std::string decrypt(std::string &ciphertext) override {
+
+        switch (this->getExtras()) {
+            case NONE:
+                break;
+            case EVERY_OTHER:
+            case EVERY_THIRD:
+            case EVERY_FOURTH:
+            case EVERY_FIFTH:
+            case EVERY_SIXTH:
+            case EVERY_SEVENTH:
+                removeNullCipher(this->getExtras(), ciphertext);
+                break;
+            case REVERSE_TRANSPOSITION:
+            case ZIGZAG_TRANSPOSITION:
+            case COLUMNAR_TRANSPOSITION:
+                undoTransposition(this->getExtras(), ciphertext, this->key.transposition_order);
+                break;
+        }
+
         if (!this->key.key_material.has_value()) {
             emitMessage(FATAL, "OneTimePadCipher::decrypt() : Key not found!");
             exit(EXIT_CODES::KEY_INVALID);
@@ -108,9 +146,8 @@ public:
 
             index++;
             local_index = 0;
-            int64_t shift_value = std::strtoll(current_shift_value.c_str(),
-                                               reinterpret_cast<char **>(current_shift_value.c_str()[current_shift_value
-                                                   .length()]), 10);
+            char *endptr;
+            int64_t shift_value = std::strtoll(current_shift_value.c_str(),&endptr, 10);
 
             std::cout << shift_value << std::endl;
 

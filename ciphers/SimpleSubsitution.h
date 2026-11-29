@@ -5,6 +5,7 @@
 #ifndef CODETALK_SIMPLESUBSITUTION_H
 #define CODETALK_SIMPLESUBSITUTION_H
 #include "Cipher.h"
+#include "CipherExtras.h"
 
 class SimpleSubstitutionCipher : public Cipher {
 public:
@@ -16,16 +17,62 @@ public:
     }
     std::string encrypt(std::string &plaintext) override {
         std::string ciphertext = std::string(plaintext.length(), ' ');
-
+        std::cout << plaintext.length() << std::endl;
+        std::cout << ciphertext.length() << std::endl;
         for (uint64_t i = 0; i < plaintext.length(); i++) {
-            uint64_t basePos = Cipher::getCharacterPosition(&plaintext[i]);
+            int64_t basePos = Cipher::getCharacterPosition(&plaintext[i]);
+            std::cout << plaintext[i] << std::endl;
+            if (basePos < 0 || basePos > CHARACTER_MAP_LENGTH) {
+                std::cout << plaintext << std::endl;
+                std::cout << ciphertext << std::endl;
+                emitMessage(FATAL,std::format("SimpleSubstitutionCipher::encrypt(): Invalid character {}",plaintext[i]));
+                exit(EXIT_CODES::KEY_INVALID);
+            }
+
             ciphertext[i] = this->key.substitution_key.value()[basePos];
+        }
+
+        switch (this->getExtras()) {
+            case NONE:
+                break;
+            case EVERY_OTHER:
+            case EVERY_THIRD:
+            case EVERY_FOURTH:
+            case EVERY_FIFTH:
+            case EVERY_SIXTH:
+            case EVERY_SEVENTH:
+                applyNullCipher(this->getExtras(), ciphertext);
+                break;
+            case REVERSE_TRANSPOSITION:
+            case ZIGZAG_TRANSPOSITION:
+            case COLUMNAR_TRANSPOSITION:
+                applyTransposition(this->getExtras(), ciphertext,this->key.transposition_order);
+                break;
         }
 
         return std::move(ciphertext);
     }
 
     std::string decrypt(std::string &ciphertext) override {
+
+        switch (this->getExtras()) {
+            case NONE:
+                break;
+            case EVERY_OTHER:
+            case EVERY_THIRD:
+            case EVERY_FOURTH:
+            case EVERY_FIFTH:
+            case EVERY_SIXTH:
+            case EVERY_SEVENTH:
+                removeNullCipher(this->getExtras(), ciphertext);
+                break;
+            case REVERSE_TRANSPOSITION:
+            case ZIGZAG_TRANSPOSITION:
+            case COLUMNAR_TRANSPOSITION:
+                undoTransposition(this->getExtras(), ciphertext,this->key.transposition_order);
+                break;
+        }
+
         std::string plaintext = std::string(ciphertext.length(), ' ');
 
         for (uint64_t i = 0; i < ciphertext.length(); i++) {

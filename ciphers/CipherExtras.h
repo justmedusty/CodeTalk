@@ -13,6 +13,6 @@ void removeNullCipher(CipherExtras cipherType, std::string &text);
 void applyTransposition(CipherExtras cipherType, std::string &text,
                         std::optional<std::vector<uint8_t> &> transposition_key);
 
-void removeTransposition(CipherExtras cipherType, std::string &text,
-                         std::optional<std::vector<uint8_t> &> transposition_key);
+void undoTransposition(CipherExtras cipherType, std::string &text,
+                       std::optional<std::vector<uint8_t> &> transposition_key);
 #endif //CODETALK_CIPHEREXTRAS_H
