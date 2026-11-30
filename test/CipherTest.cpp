@@ -106,12 +106,6 @@ BOOST_AUTO_TEST_CASE(test_multi_cipher) {
         std::cout << "ENCRYPT" << std::endl;
         const auto cipher = i.get();
         input = cipher->encrypt(input);
-        for (const auto &c: input) {
-            if (!CHARACTER_MAP.contains(c)) {
-                std::cout << c << " IS NOT A VALID CHARACTER" << std::endl;
-                std::cout << (uint64_t) c << std::endl;
-            }
-        }
     }
 
     BOOST_ASSERT(input != original);

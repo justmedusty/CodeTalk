@@ -5,7 +5,7 @@
 #ifndef CODETALK_CIPHEREXTRAS_H
 #define CODETALK_CIPHEREXTRAS_H
 #include "Cipher.h"
-
+void trimTrailingSpaces(std::string &text);
 void applyNullCipher(CipherExtras cipherType, std::string &text);
 
 void removeNullCipher(CipherExtras cipherType, std::string &text);

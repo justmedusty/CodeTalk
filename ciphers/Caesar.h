@@ -98,7 +98,6 @@ public:
         }
 
 
-
         return std::move(result);
     }
 

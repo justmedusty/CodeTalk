@@ -80,7 +80,6 @@ public:
             uint64_t cipherPos = this->getCharacterPositon(ciphertext.at(i));
             plaintext[i] = CHARACTER_MAP[cipherPos];
         }
-
         return std::move(plaintext);
     }
 
