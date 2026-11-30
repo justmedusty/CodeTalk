@@ -79,7 +79,7 @@ BOOST_AUTO_TEST_CASE(test_simple_sub_cipher) {
 
     parser.extractCiphers(ciphers);
 
-    std::string input = "Hello!";
+    std::string input = "Hello! This is a test to encrypt a longer message";
 
     auto cipher = ciphers[0].get();
     std::string output = cipher->encrypt(input);
@@ -91,6 +91,27 @@ BOOST_AUTO_TEST_CASE(test_simple_sub_cipher) {
     BOOST_ASSERT(output == input);
 }
 
+BOOST_AUTO_TEST_CASE(test_simple_sub_cipher2) {
+    Parser parser{"../examples/SimpleSubstitution2"};
+    parser.parse();
+
+    std::vector<std::unique_ptr<Cipher> > ciphers;
+
+    parser.extractCiphers(ciphers);
+
+    std::string input = "Hello!";
+
+    auto cipher = ciphers[0].get();
+    std::string output = cipher->encrypt(input);
+
+    BOOST_ASSERT(output != input);
+    std::cout << "test_simple_sub_cipher2: output is : " << output << std::endl;
+    output = cipher->decrypt(output);
+    std::cout << "test_simple_sub_cipher2: decryption output is : " << output << std::endl;
+    trimTrailingSpaces(output);
+    BOOST_ASSERT(output == input);
+}
+
 BOOST_AUTO_TEST_CASE(test_multi_cipher) {
     Parser parser{"../examples/StackedCipher1"};
     parser.parse();
@@ -98,9 +119,8 @@ BOOST_AUTO_TEST_CASE(test_multi_cipher) {
     std::vector<std::unique_ptr<Cipher> > ciphers;
 
     parser.extractCiphers(ciphers);
-    std::string original = "Hello!";
-    std::string input = "Hello!";
-    std::string output;
+    std::string original = "Hello this is a long message! It is encrypted with 4 different cipherws and 3 different cipher extra options!";
+    std::string input = "Hello this is a long message! It is encrypted with 4 different cipherws and 3 different cipher extra options!";
 
     for (const auto &i: ciphers) {
         std::cout << "ENCRYPT" << std::endl;
@@ -114,9 +134,9 @@ BOOST_AUTO_TEST_CASE(test_multi_cipher) {
     for (int64_t i = ciphers.size() - 1; i >= 0; i--) {
         std::cout << "DECRYPT" << std::endl;
         auto cipher = ciphers[i].get();
-        output = cipher->decrypt(input);
+        input = cipher->decrypt(input);
     }
-
-    std::cout << "test_simple_sub_cipher: decryption output is : " << output << std::endl;
-    BOOST_ASSERT(output == original);
+    trimTrailingSpaces(input);
+    std::cout << "test_simple_sub_cipher: decryption output is : " << input << std::endl;
+    BOOST_ASSERT(input == original);
 }
