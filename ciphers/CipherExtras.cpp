@@ -89,7 +89,7 @@ void removeNullCipher(CipherExtras cipherType, std::string &text) {
     }
     emitMessage(DEBUG, std::format("removeNullCipher(): Left with {} of size {} original was {} of size {}",decoded_text,decoded_text.length(),text,text.length()));
 
-    trimTrailingSpaces(decoded_text);
+
     text = std::move(decoded_text);
 }
 
@@ -207,6 +207,6 @@ void undoTransposition(CipherExtras cipherType, std::string &text,
                       text,
                       untransposed_text, text.length(), untransposed_text.length()));
 
-    trimTrailingSpaces(untransposed_text);
+
     text = std::move(untransposed_text);
 }

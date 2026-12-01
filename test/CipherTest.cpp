@@ -140,3 +140,32 @@ BOOST_AUTO_TEST_CASE(test_multi_cipher) {
     std::cout << "test_simple_sub_cipher: decryption output is : " << input << std::endl;
     BOOST_ASSERT(input == original);
 }
+
+BOOST_AUTO_TEST_CASE(test_multi_cipher2) {
+    Parser parser{"../examples/StackedCipher2"};
+    parser.parse();
+
+    std::vector<std::unique_ptr<Cipher> > ciphers;
+
+    parser.extractCiphers(ciphers);
+    std::string original = "Hello this is a long message! It is encrypted with 3 different ciphers and 3 different cipher extra options!";
+    std::string input = "Hello this is a long message! It is encrypted with 3 different ciphers and 3 different cipher extra options!";
+
+    for (const auto &i: ciphers) {
+        std::cout << "ENCRYPT" << std::endl;
+        const auto cipher = i.get();
+        input = cipher->encrypt(input);
+    }
+
+    BOOST_ASSERT(input != original);
+    std::cout << "test_multi_cipher2: output is : " << input << std::endl;
+
+    for (int64_t i = ciphers.size() - 1; i >= 0; i--) {
+        std::cout << "DECRYPT" << std::endl;
+        auto cipher = ciphers[i].get();
+        input = cipher->decrypt(input);
+    }
+
+    std::cout << "test_multi_cipher2: decryption output is : " << input << std::endl;
+    BOOST_ASSERT(input == original);
+}

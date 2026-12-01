@@ -151,8 +151,6 @@ public:
             char *endptr;
             int64_t shift_value = std::strtoll(current_shift_value.c_str(),&endptr, 10);
 
-            std::cout << shift_value << std::endl;
-
             if (shift_value <= 0 || shift_value > CHARACTER_MAP_LENGTH) {
                 emitMessage(ERROR, std::format("OneTimePadCipher::parseKey(): {} is an invalid shift value!",
                                                shift_value));

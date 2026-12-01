@@ -40,14 +40,6 @@ public:
         std::cout << ciphertext.length() << std::endl;
         for (uint64_t i = 0; i < plaintext.length(); i++) {
             int64_t basePos = Cipher::getCharacterPosition(&plaintext[i]);
-            std::cout << plaintext[i] << std::endl;
-            if (basePos < 0 || basePos > CHARACTER_MAP_LENGTH) {
-                std::cout << plaintext << std::endl;
-                std::cout << ciphertext << std::endl;
-                emitMessage(FATAL,std::format("SimpleSubstitutionCipher::encrypt(): Invalid character {}",plaintext[i]));
-                exit(EXIT_CODES::KEY_INVALID);
-            }
-
             ciphertext[i] = this->key.substitution_key.value()[basePos];
         }
 
