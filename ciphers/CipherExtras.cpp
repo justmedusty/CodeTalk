@@ -13,6 +13,14 @@ void trimTrailingSpaces(std::string &text) {
     }
 }
 
+static uint64_t countPaddingSpaces(std::string &text) {
+    uint64_t counter = 0;
+    while (!text.empty() && text.back() == ' ') {
+        counter++;
+    }
+    return counter;
+}
+
 void applyNullCipher(CipherExtras cipherType, std::string &text) {
     uint64_t nullFactor = 0;
 
@@ -40,6 +48,7 @@ void applyNullCipher(CipherExtras cipherType, std::string &text) {
     auto padded = std::string((text.length() * nullFactor) + extra, ' ');
 
     for (int i = 0; i < padded.size(); i++) {
+
         if (i % nullFactor == 0) {
             continue;
         }
@@ -208,5 +217,7 @@ void undoTransposition(CipherExtras cipherType, std::string &text,
                       untransposed_text, text.length(), untransposed_text.length()));
 
 
+    uint64_t padding_added = countPaddingSpaces(untransposed_text);
+    untransposed_text.resize(untransposed_text.length() - padding_added);
     text = std::move(untransposed_text);
 }
