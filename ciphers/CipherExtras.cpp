@@ -13,6 +13,18 @@ void trimTrailingSpaces(std::string &text) {
     }
 }
 
+uint64_t countTrailingSpaces(std::string &text) {
+    uint64_t counter = text.length();
+    uint64_t trailing_spaces = 0;
+
+    for (int64_t i = text.length() - 1; i >= 0; i--) {
+        if (text[i] != ' ') {
+            return trailing_spaces;
+        }
+        trailing_spaces++;
+    }
+}
+
 void applyNullCipher(CipherExtras cipherType, std::string &text) {
     uint64_t nullFactor = 0;
 
@@ -208,5 +220,8 @@ void undoTransposition(CipherExtras cipherType, std::string &text,
                       text,
                       untransposed_text, text.length(), untransposed_text.length()));
 
+if (countTrailingSpaces(untransposed_text) > 1) {
+    trimTrailingSpaces(untransposed_text);
+}
     text = std::move(untransposed_text);
 }
