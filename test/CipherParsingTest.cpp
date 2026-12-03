@@ -109,7 +109,7 @@ BOOST_AUTO_TEST_CASE(multi_cipher_test) {
     BOOST_ASSERT(ciphers[3].get()->getCipherType() == CipherType::ONE_TIME_PAD);
     BOOST_ASSERT(ciphers[3].get()->getKey().cipherType == CipherType::ONE_TIME_PAD);
     BOOST_ASSERT(ciphers[3].get()->getKey().key_material.has_value());
-    BOOST_ASSERT(ciphers[3].get()->getExtras() == CipherExtras::NONE);
+    BOOST_ASSERT(ciphers[3].get()->getExtras() == CipherExtras::REVERSE_TRANSPOSITION);
     BOOST_ASSERT(!ciphers[3].get()->getKey().substitution_key.has_value());
 
 
