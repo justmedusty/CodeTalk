@@ -46,8 +46,7 @@ BOOST_AUTO_TEST_CASE(test_caesar_cipher_encryption2) {
     std::cout << "test_caesar_cipher_encryption: output is : " << output << std::endl;
     output = cipher->decrypt(output);
     std::cout << "test_caesar_cipher_encryption: decryption output is : " << output << std::endl;
-    char replace = ' '; // remove padding spaces
-    output.erase(remove(output.begin(), output.end(), replace), output.end());
+    trimTrailingSpaces(output);
     BOOST_ASSERT(input == output);
 }
 

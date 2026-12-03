@@ -62,23 +62,6 @@ public:
 
     std::string decrypt(std::string &ciphertext) override {
 
-        switch (this->getExtras()) {
-            case NONE:
-                break;
-            case EVERY_OTHER:
-            case EVERY_THIRD:
-            case EVERY_FOURTH:
-            case EVERY_FIFTH:
-            case EVERY_SIXTH:
-            case EVERY_SEVENTH:
-                removeNullCipher(this->getExtras(), ciphertext);
-                break;
-            case REVERSE_TRANSPOSITION:
-            case ZIGZAG_TRANSPOSITION:
-            case COLUMNAR_TRANSPOSITION:
-                undoTransposition(this->getExtras(), ciphertext, this->key.transposition_order);
-                break;
-        }
 
         if (!this->key.key_material.has_value()) {
             emitMessage(FATAL, "OneTimePadCipher::decrypt() : Key not found!");
@@ -98,6 +81,24 @@ public:
             plaintext[i] = CHARACTER_MAP[(getCharacterPosition(&ciphertext[i]) + (
                                               CHARACTER_MAP_LENGTH - this->key.key_material.value()[i])) %
                                          CHARACTER_MAP_LENGTH];
+        }
+
+        switch (this->getExtras()) {
+            case NONE:
+                break;
+            case EVERY_OTHER:
+            case EVERY_THIRD:
+            case EVERY_FOURTH:
+            case EVERY_FIFTH:
+            case EVERY_SIXTH:
+            case EVERY_SEVENTH:
+                removeNullCipher(this->getExtras(), plaintext);
+                break;
+            case REVERSE_TRANSPOSITION:
+            case ZIGZAG_TRANSPOSITION:
+            case COLUMNAR_TRANSPOSITION:
+                undoTransposition(this->getExtras(), plaintext, this->key.transposition_order);
+                break;
         }
 
         return std::move(plaintext);

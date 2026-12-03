@@ -48,6 +48,15 @@ public:
 
     std::string decrypt(std::string &ciphertext) override {
 
+
+
+        std::string plaintext = std::string(ciphertext.length(), ' ');
+
+        for (uint64_t i = 0; i < ciphertext.length(); i++) {
+            uint64_t cipherPos = this->getCharacterPositon(ciphertext.at(i));
+            plaintext[i] = CHARACTER_MAP[cipherPos];
+        }
+
         switch (this->getExtras()) {
             case NONE:
                 break;
@@ -57,21 +66,15 @@ public:
             case EVERY_FIFTH:
             case EVERY_SIXTH:
             case EVERY_SEVENTH:
-                removeNullCipher(this->getExtras(), ciphertext);
+                removeNullCipher(this->getExtras(), plaintext);
                 break;
             case REVERSE_TRANSPOSITION:
             case ZIGZAG_TRANSPOSITION:
             case COLUMNAR_TRANSPOSITION:
-                undoTransposition(this->getExtras(), ciphertext,this->key.transposition_order);
+                undoTransposition(this->getExtras(), plaintext,this->key.transposition_order);
                 break;
         }
 
-        std::string plaintext = std::string(ciphertext.length(), ' ');
-
-        for (uint64_t i = 0; i < ciphertext.length(); i++) {
-            uint64_t cipherPos = this->getCharacterPositon(ciphertext.at(i));
-            plaintext[i] = CHARACTER_MAP[cipherPos];
-        }
         return std::move(plaintext);
     }
 

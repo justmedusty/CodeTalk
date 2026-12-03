@@ -59,24 +59,6 @@ public:
     }
 
     std::string decrypt(std::string &ciphertext) override {
-        switch (this->getExtras()) {
-            case NONE:
-                break;
-            case EVERY_OTHER:
-            case EVERY_THIRD:
-            case EVERY_FOURTH:
-            case EVERY_FIFTH:
-            case EVERY_SIXTH:
-            case EVERY_SEVENTH:
-                removeNullCipher(this->getExtras(), ciphertext);
-                break;
-            case REVERSE_TRANSPOSITION:
-            case ZIGZAG_TRANSPOSITION:
-            case COLUMNAR_TRANSPOSITION:
-                undoTransposition(this->getExtras(), ciphertext, this->key.transposition_order);
-                break;
-        }
-
         if (!this->key.key_material.has_value()) {
             emitMessage(FATAL, "CaesarCipher::decrypt(): Invalid key type or key not set!");
             exit(EXIT_CODES::KEY_INVALID);
@@ -97,6 +79,24 @@ public:
             result[i] = CHARACTER_MAP[shift_val];
         }
 
+
+        switch (this->getExtras()) {
+            case NONE:
+                break;
+            case EVERY_OTHER:
+            case EVERY_THIRD:
+            case EVERY_FOURTH:
+            case EVERY_FIFTH:
+            case EVERY_SIXTH:
+            case EVERY_SEVENTH:
+                removeNullCipher(this->getExtras(), result);
+                break;
+            case REVERSE_TRANSPOSITION:
+            case ZIGZAG_TRANSPOSITION:
+            case COLUMNAR_TRANSPOSITION:
+                undoTransposition(this->getExtras(), result, this->key.transposition_order);
+                break;
+        }
 
         return std::move(result);
     }
