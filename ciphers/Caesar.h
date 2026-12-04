@@ -33,9 +33,9 @@ public:
             case EVERY_SEVENTH:
                 applyNullCipher(this->getExtras(), plaintext);
                 break;
-            case REVERSE_TRANSPOSITION:
-            case ZIGZAG_TRANSPOSITION:
-            case COLUMNAR_TRANSPOSITION:
+            case REVERSE_ROW_TRANSPOSITION:
+            case ZIGZAG_ROW_TRANSPOSITION:
+            case CUSTOM_ROW_TRANSPOSITION:
                 applyTransposition(this->getExtras(), plaintext, this->key.transposition_order);
                 break;
         }
@@ -91,9 +91,9 @@ public:
             case EVERY_SEVENTH:
                 removeNullCipher(this->getExtras(), result);
                 break;
-            case REVERSE_TRANSPOSITION:
-            case ZIGZAG_TRANSPOSITION:
-            case COLUMNAR_TRANSPOSITION:
+            case REVERSE_ROW_TRANSPOSITION:
+            case ZIGZAG_ROW_TRANSPOSITION:
+            case CUSTOM_ROW_TRANSPOSITION:
                 undoTransposition(this->getExtras(), result, this->key.transposition_order);
                 break;
         }

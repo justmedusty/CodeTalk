@@ -27,9 +27,9 @@ enum CipherExtras {
     EVERY_FIFTH,
     EVERY_SIXTH,
     EVERY_SEVENTH,
-    REVERSE_TRANSPOSITION,// (7,6,5,4,3,2,1)
-    ZIGZAG_TRANSPOSITION, // (2,5,1,6,3,7,4)
-    COLUMNAR_TRANSPOSITION //requires key in cipher file, can be of any length the others are stuck at DEFAULT_COLUMN_WIDTH
+    REVERSE_ROW_TRANSPOSITION,// (7,6,5,4,3,2,1)
+    ZIGZAG_ROW_TRANSPOSITION, // (2,5,1,6,3,7,4)
+    CUSTOM_ROW_TRANSPOSITION //requires key in cipher file, can be of any length the others are stuck at DEFAULT_COLUMN_WIDTH
 };
 
 

@@ -92,16 +92,16 @@ CipherExtras Parser::parseCipherExtras(std::string line) {
 
     if (line.contains("TRANSPOSITION")) {
         //This is a transposition cipher
-        if (line == ZIGZAG_TRANSPOSITION_STRING) {
-            return ZIGZAG_TRANSPOSITION;
+        if (line == ZIGZAG_ROW_TRANSPOSITION_STRING) {
+            return ZIGZAG_ROW_TRANSPOSITION;
         }
 
-        if (line == REVERSE_TRANSPOSITION_STRING) {
-            return REVERSE_TRANSPOSITION;
+        if (line == REVERSE_ROW_TRANSPOSITION_STRING) {
+            return REVERSE_ROW_TRANSPOSITION;
         }
 
-        if (line.starts_with(COLUMNAR_TRANSPOSITION_STRING)) {
-            return COLUMNAR_TRANSPOSITION;
+        if (line.starts_with(CUSTOM_ROW_TRANSPOSITION_STRING)) {
+            return CUSTOM_ROW_TRANSPOSITION;
         }
 
         emitMessage(ERROR, std::format("Parser::parseCipherExtras: Unknown Transposition CipherExtras {}", line));
@@ -118,7 +118,7 @@ CipherExtras Parser::parseCipherExtras(std::string line) {
 
 
 std::vector<uint8_t> Parser::parseColumnarTranspositionKey(const std::string &line) {
-    //example COLUMNAR_TRANSPOSITION(5:4,1,3,2,5)
+    //example CUSTOM_ROW_TRANSPOSITION(5:4,1,3,2,5)
     uint64_t index = line.find('(') + 1;
     std::string key = line.substr(index, line.length() - index);
 
@@ -328,7 +328,7 @@ void Parser::parseEntry(uint64_t cipherNum) {
             if (in_cipher_extras) {
                 this->ciphers[cipherNum].get()->setExtras(parseCipherExtras(line));
 
-                if (this->ciphers[cipherNum].get()->getExtras() == CipherExtras::COLUMNAR_TRANSPOSITION) {
+                if (this->ciphers[cipherNum].get()->getExtras() == CipherExtras::CUSTOM_ROW_TRANSPOSITION) {
                     auto key = this->ciphers[cipherNum].get()->getKey();
                     key.transposition_order = this->parseColumnarTranspositionKey(line);
                     this->ciphers[cipherNum].get()->setKey(key);

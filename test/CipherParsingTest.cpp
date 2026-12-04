@@ -90,7 +90,7 @@ BOOST_AUTO_TEST_CASE(multi_cipher_test) {
     BOOST_ASSERT(ciphers[1].get()->getCipherType() == CipherType::CAESAR);
     BOOST_ASSERT(ciphers[1].get()->getKey().cipherType == CipherType::CAESAR);
     BOOST_ASSERT(ciphers[1].get()->getKey().key_material.value()[0] == 10);
-    BOOST_ASSERT(ciphers[1].get()->getExtras() == CipherExtras::COLUMNAR_TRANSPOSITION);
+    BOOST_ASSERT(ciphers[1].get()->getExtras() == CipherExtras::CUSTOM_ROW_TRANSPOSITION);
 
     BOOST_ASSERT(ciphers[1].get()->getKey().transposition_order.value()[0] = 4);
     BOOST_ASSERT(ciphers[1].get()->getKey().transposition_order.value()[1] = 1);
@@ -101,7 +101,7 @@ BOOST_AUTO_TEST_CASE(multi_cipher_test) {
     BOOST_ASSERT(ciphers[2].get()->getCipherType() == CipherType::SIMPLE_SUBSTITUTION);
     BOOST_ASSERT(ciphers[2].get()->getKey().cipherType == CipherType::SIMPLE_SUBSTITUTION);
     BOOST_ASSERT(!ciphers[2].get()->getKey().key_material.has_value());
-    BOOST_ASSERT(ciphers[2].get()->getExtras() == CipherExtras::ZIGZAG_TRANSPOSITION);
+    BOOST_ASSERT(ciphers[2].get()->getExtras() == CipherExtras::ZIGZAG_ROW_TRANSPOSITION);
     BOOST_ASSERT(ciphers[2].get()->getKey().substitution_key.has_value());
     std::cout << ciphers[2].get()->getKey().substitution_key.value() << std::endl;
     BOOST_ASSERT(ciphers[2].get()->getKey().substitution_key.value() == " !?0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz");

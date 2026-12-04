@@ -108,14 +108,14 @@ void removeNullCipher(CipherExtras cipherType, std::string &text) {
 
 void applyTransposition(CipherExtras cipherType, std::string &text,
                         std::optional<std::vector<uint8_t> &> transposition_key) {
-    bool need_key = cipherType == CipherExtras::COLUMNAR_TRANSPOSITION;
+    bool need_key = cipherType == CipherExtras::CUSTOM_ROW_TRANSPOSITION;
 
     if (need_key && !transposition_key.has_value()) {
         emitMessage(FATAL, "applyTransposition: called with columnar transposition option with no provided key!");
         exit(EXIT_CODES::CIPHER_INVALID);
     }
 
-    uint64_t column_width = cipherType == CipherExtras::COLUMNAR_TRANSPOSITION
+    uint64_t column_width = cipherType == CipherExtras::CUSTOM_ROW_TRANSPOSITION
                                 ? transposition_key.value().size()
                                 : DEFAULT_COLUMN_WIDTH;
 
@@ -134,15 +134,15 @@ void applyTransposition(CipherExtras cipherType, std::string &text,
     std::cout << transposed_text << std::endl;
 
     for (uint64_t i = 0; i < text.length(); i += column_width) {
-        if (cipherType == CipherExtras::COLUMNAR_TRANSPOSITION) {
+        if (cipherType == CipherExtras::CUSTOM_ROW_TRANSPOSITION) {
             for (uint64_t j = 0; j < column_width; j++) {
                 transposed_text[i + j] = text[i + transposition_key.value()[j] - 1];
             }
-        } else if (cipherType == CipherExtras::REVERSE_TRANSPOSITION) {
+        } else if (cipherType == CipherExtras::REVERSE_ROW_TRANSPOSITION) {
             for (uint64_t j = 0; j < column_width; j++) {
                 transposed_text[i + j] = text[i + (DEFAULT_COLUMN_WIDTH - 1 - j)];
             }
-        } else if (cipherType == CipherExtras::ZIGZAG_TRANSPOSITION) {
+        } else if (cipherType == CipherExtras::ZIGZAG_ROW_TRANSPOSITION) {
 #if DEFAULT_COLUMN_WIDTH != 7
 #error This needs to be changed when the default column width changes
 #endif
@@ -169,14 +169,14 @@ void applyTransposition(CipherExtras cipherType, std::string &text,
 
 void undoTransposition(CipherExtras cipherType, std::string &text,
                        std::optional<std::vector<uint8_t> &> transposition_key) {
-    bool need_key = cipherType == CipherExtras::COLUMNAR_TRANSPOSITION;
+    bool need_key = cipherType == CipherExtras::CUSTOM_ROW_TRANSPOSITION;
 
     if (need_key && !transposition_key.has_value()) {
         emitMessage(FATAL, "undoTransposition: called with columnar transposition option with no provided key!");
         exit(EXIT_CODES::CIPHER_INVALID);
     }
 
-    uint64_t column_width = cipherType == CipherExtras::COLUMNAR_TRANSPOSITION
+    uint64_t column_width = cipherType == CipherExtras::CUSTOM_ROW_TRANSPOSITION
                                 ? transposition_key.value().size()
                                 : DEFAULT_COLUMN_WIDTH;
 
@@ -190,15 +190,15 @@ void undoTransposition(CipherExtras cipherType, std::string &text,
                 " REMAINDER IS " << untransposed_text.length() % column_width << std::endl;
     }
     for (uint64_t i = 0; i < text.length(); i += column_width) {
-        if (cipherType == CipherExtras::COLUMNAR_TRANSPOSITION) {
+        if (cipherType == CipherExtras::CUSTOM_ROW_TRANSPOSITION) {
             for (uint64_t j = 0; j < column_width; j++) {
                 untransposed_text[i + transposition_key.value()[j] - 1] = text[i + j];
             }
-        } else if (cipherType == CipherExtras::REVERSE_TRANSPOSITION) {
+        } else if (cipherType == CipherExtras::REVERSE_ROW_TRANSPOSITION) {
             for (uint64_t j = 0; j < column_width; j++) {
                 untransposed_text[i + (DEFAULT_COLUMN_WIDTH - j - 1)] = text[i + j];
             }
-        } else if (cipherType == CipherExtras::ZIGZAG_TRANSPOSITION) {
+        } else if (cipherType == CipherExtras::ZIGZAG_ROW_TRANSPOSITION) {
 #if DEFAULT_COLUMN_WIDTH != 7
 #error This needs to be changed when the default column width changes
 #endif
