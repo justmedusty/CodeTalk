@@ -6,7 +6,7 @@
 #define CODETALK_CODETALK_H
 
 //Program centric definitions
-#define DEFAULT_COLUMN_WIDTH 7
+#define DEFAULT_ROW_WIDTH 7
 
 enum CipherType {
     UNKNOWN,
@@ -31,7 +31,7 @@ enum CipherExtras {
     //Row/block transpositions
     REVERSE_ROW_TRANSPOSITION,// (7,6,5,4,3,2,1)
     ZIGZAG_ROW_TRANSPOSITION, // (2,5,1,6,3,7,4)
-    CUSTOM_ROW_TRANSPOSITION, //requires key in cipher file, can be of any length the others are stuck at DEFAULT_COLUMN_WIDTH (7 at the time of writing this)
+    CUSTOM_ROW_TRANSPOSITION, //requires key in cipher file, can be of any length the others are stuck at DEFAULT_ROW_WIDTH (7 at the time of writing this)
     //Column transpositions
     COLUMNAR_TRANSPOSITION,  // (4:4,3,1,2)
     RAIL_FENCE_TRANSPOSITION,

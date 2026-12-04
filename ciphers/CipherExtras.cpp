@@ -117,7 +117,7 @@ void applyRowTransposition(CipherExtras cipherType, std::string &text,
 
     uint64_t column_width = cipherType == CipherExtras::CUSTOM_ROW_TRANSPOSITION
                                 ? transposition_key.value().size()
-                                : DEFAULT_COLUMN_WIDTH;
+                                : DEFAULT_ROW_WIDTH;
 
     uint64_t padding_needed = text.length() % column_width != 0 ? column_width - (text.length() % column_width) : 0;
 
@@ -140,10 +140,10 @@ void applyRowTransposition(CipherExtras cipherType, std::string &text,
             }
         } else if (cipherType == CipherExtras::REVERSE_ROW_TRANSPOSITION) {
             for (uint64_t j = 0; j < column_width; j++) {
-                transposed_text[i + j] = text[i + (DEFAULT_COLUMN_WIDTH - 1 - j)];
+                transposed_text[i + j] = text[i + (DEFAULT_ROW_WIDTH - 1 - j)];
             }
         } else if (cipherType == CipherExtras::ZIGZAG_ROW_TRANSPOSITION) {
-#if DEFAULT_COLUMN_WIDTH != 7
+#if DEFAULT_ROW_WIDTH != 7
 #error This needs to be changed when the default column width changes
 #endif
             transposed_text[i] = text[i + 1];
@@ -178,7 +178,7 @@ void undoRowTransposition(CipherExtras cipherType, std::string &text,
 
     uint64_t column_width = cipherType == CipherExtras::CUSTOM_ROW_TRANSPOSITION
                                 ? transposition_key.value().size()
-                                : DEFAULT_COLUMN_WIDTH;
+                                : DEFAULT_ROW_WIDTH;
 
     uint64_t old_size = text.length() -  text.length() % column_width;
     text.resize(old_size, ' ');
@@ -196,10 +196,10 @@ void undoRowTransposition(CipherExtras cipherType, std::string &text,
             }
         } else if (cipherType == CipherExtras::REVERSE_ROW_TRANSPOSITION) {
             for (uint64_t j = 0; j < column_width; j++) {
-                untransposed_text[i + (DEFAULT_COLUMN_WIDTH - j - 1)] = text[i + j];
+                untransposed_text[i + (DEFAULT_ROW_WIDTH - j - 1)] = text[i + j];
             }
         } else if (cipherType == CipherExtras::ZIGZAG_ROW_TRANSPOSITION) {
-#if DEFAULT_COLUMN_WIDTH != 7
+#if DEFAULT_ROW_WIDTH != 7
 #error This needs to be changed when the default column width changes
 #endif
 
