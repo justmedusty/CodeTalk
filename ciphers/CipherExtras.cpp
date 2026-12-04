@@ -106,7 +106,7 @@ void removeNullCipher(CipherExtras cipherType, std::string &text) {
     text = std::move(decoded_text);
 }
 
-void applyTransposition(CipherExtras cipherType, std::string &text,
+void applyRowTransposition(CipherExtras cipherType, std::string &text,
                         std::optional<std::vector<uint8_t> &> transposition_key) {
     bool need_key = cipherType == CipherExtras::CUSTOM_ROW_TRANSPOSITION;
 
@@ -167,7 +167,7 @@ void applyTransposition(CipherExtras cipherType, std::string &text,
 
 }
 
-void undoTransposition(CipherExtras cipherType, std::string &text,
+void undoRowTransposition(CipherExtras cipherType, std::string &text,
                        std::optional<std::vector<uint8_t> &> transposition_key) {
     bool need_key = cipherType == CipherExtras::CUSTOM_ROW_TRANSPOSITION;
 

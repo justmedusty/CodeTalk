@@ -21,15 +21,20 @@ enum CipherType {
 //Throws random junk in and the only meaningful letter is every Xth character, this is not its own cipher but used in conjunction with another cipher
 enum CipherExtras {
     NONE,
+    //Null ciphers, be careful with these I would generally only recommend this for very short messages long ones they will be made incredibly long
     EVERY_OTHER,
     EVERY_THIRD,
     EVERY_FOURTH,
     EVERY_FIFTH,
     EVERY_SIXTH,
     EVERY_SEVENTH,
+    //Row/block transpositions
     REVERSE_ROW_TRANSPOSITION,// (7,6,5,4,3,2,1)
     ZIGZAG_ROW_TRANSPOSITION, // (2,5,1,6,3,7,4)
-    CUSTOM_ROW_TRANSPOSITION //requires key in cipher file, can be of any length the others are stuck at DEFAULT_COLUMN_WIDTH
+    CUSTOM_ROW_TRANSPOSITION, //requires key in cipher file, can be of any length the others are stuck at DEFAULT_COLUMN_WIDTH (7 at the time of writing this)
+    //Column transpositions
+    COLUMNAR_TRANSPOSITION,  // (4:4,3,1,2)
+    RAIL_FENCE_TRANSPOSITION,
 };
 
 

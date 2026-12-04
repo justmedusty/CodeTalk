@@ -1,6 +1,6 @@
 SIMPLE_SUBSTITUTION
 "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz !?"->" !?0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
-ZIGZAG_TRANSPOSITION
+ZIGZAG_ROW_TRANSPOSITION
 
 #Uses simple substitution cipher
 #Copy paste the character map from Cipher.h encapsulated in quotes, and then type ->"NEWMAP" , the new map MUST contain the exact same characters just in another order.

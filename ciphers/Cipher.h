@@ -26,6 +26,7 @@ public:
     Cipher() {
         this->type = CipherType::UNKNOWN;
         this->key = CipherKey();
+        this->extras = CipherExtras::NONE;
     }
 
     virtual ~Cipher() = default;

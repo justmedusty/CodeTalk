@@ -36,7 +36,7 @@ public:
             case REVERSE_ROW_TRANSPOSITION:
             case ZIGZAG_ROW_TRANSPOSITION:
             case CUSTOM_ROW_TRANSPOSITION:
-                applyTransposition(this->getExtras(), plaintext, this->key.transposition_order);
+                applyRowTransposition(this->getExtras(), plaintext, this->key.transposition_order);
                 break;
         }
 
@@ -94,7 +94,7 @@ public:
             case REVERSE_ROW_TRANSPOSITION:
             case ZIGZAG_ROW_TRANSPOSITION:
             case CUSTOM_ROW_TRANSPOSITION:
-                undoTransposition(this->getExtras(), result, this->key.transposition_order);
+                undoRowTransposition(this->getExtras(), result, this->key.transposition_order);
                 break;
         }
 
