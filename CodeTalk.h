@@ -7,6 +7,7 @@
 
 //Program centric definitions
 #define DEFAULT_ROW_WIDTH 7
+#define DEFAULT_COLUMN_WIDTH 4 // this is lower because it requires a 4x4 grid whereas with rows you only need a max of row width - 1 padding, this if it were 7 would add a LOT more padding
 
 enum CipherType {
     UNKNOWN,
@@ -33,7 +34,7 @@ enum CipherExtras {
     ZIGZAG_ROW_TRANSPOSITION, // (2,5,1,6,3,7,4)
     CUSTOM_ROW_TRANSPOSITION, //requires key in cipher file, can be of any length the others are stuck at DEFAULT_ROW_WIDTH (7 at the time of writing this)
     //Column transpositions
-    COLUMNAR_TRANSPOSITION,  // (4:4,3,1,2)
+    CUSTOM_COLUMNAR_TRANSPOSITION,  // (4:4,3,1,2)
     RAIL_FENCE_TRANSPOSITION,
 };
 
