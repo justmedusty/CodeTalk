@@ -116,8 +116,8 @@ void applyRowTransposition(CipherExtras cipherType, std::string &text,
     }
 
     uint64_t row_width = cipherType == CipherExtras::CUSTOM_ROW_TRANSPOSITION
-                                ? transposition_key.value().size()
-                                : DEFAULT_ROW_WIDTH;
+                             ? transposition_key.value().size()
+                             : DEFAULT_ROW_WIDTH;
 
     uint64_t padding_needed = text.length() % row_width != 0 ? row_width - (text.length() % row_width) : 0;
 
@@ -176,8 +176,8 @@ void undoRowTransposition(CipherExtras cipherType, std::string &text,
     }
 
     uint64_t row_width = cipherType == CipherExtras::CUSTOM_ROW_TRANSPOSITION
-                                ? transposition_key.value().size()
-                                : DEFAULT_ROW_WIDTH;
+                             ? transposition_key.value().size()
+                             : DEFAULT_ROW_WIDTH;
 
     uint64_t old_size = text.length() - text.length() % row_width;
     text.resize(old_size, ' ');
@@ -235,51 +235,38 @@ void applyColumnTransposition(CipherExtras cipherType, std::string &text,
     }
 
     uint64_t column_width = cipherType == CipherExtras::CUSTOM_COLUMNAR_TRANSPOSITION
-                            ? transposition_key.value().size()
-                            : DEFAULT_COLUMN_WIDTH;
+                                ? transposition_key.value().size()
+                                : DEFAULT_COLUMN_WIDTH;
 
-    uint64_t column_grid_width = column_width * column_width;
-
-    uint64_t padding_needed = text.length() % column_grid_width != 0 ? column_grid_width - (text.length() % column_grid_width) : 0;
+    uint64_t padding_needed = text.length() % column_width != 0 ? column_width - (text.length() % column_width) : 0;
 
     text.resize(text.length() + padding_needed, ' ');
 
-    std::string transposed_text = std::string(text.length() + padding_needed, ' ');
+    std::string transposed_text = std::string(text.length(), ' ');
 
     emitMessage(DEBUG, std::format(
                     "applyColumnTransposition: text {} at entry, and untransposed text {} , text length {} transposed text length {}",
                     text,
                     transposed_text, text.length(), transposed_text.length()));
 
-    auto from_grid = reinterpret_cast<char **>(text.data());
-    auto to_grid = reinterpret_cast<char **>(transposed_text.data());
+    uint64_t row_height = text.length() / column_width;
 
-    for (uint64_t i = 0; i < text.length(); i += column_grid_width) {
-        if (cipherType == CipherExtras::CUSTOM_ROW_TRANSPOSITION) {
-            for (uint64_t j = 0; j < column_width; j++) {
-                transposed_text[i + j] = text[i + transposition_key.value()[j] - 1];
+    if (cipherType == CipherExtras::CUSTOM_COLUMNAR_TRANSPOSITION) {
+        uint64_t write_position = 0;
+
+        for (uint64_t j = 0; j < transposition_key->size(); j++) {
+            uint64_t col_index = transposition_key.value()[j] - 1;
+
+            for (uint64_t k = 0; k < row_height; k++) {
+                uint64_t read_pos = (k * column_width) + col_index;
+
+                transposed_text[write_position++] = text[read_pos];
             }
-        } else if (cipherType == CipherExtras::REVERSE_ROW_TRANSPOSITION) {
-            for (uint64_t j = 0; j < column_width; j++) {
-                transposed_text[i + j] = text[i + (DEFAULT_ROW_WIDTH - 1 - j)];
-            }
-        } else if (cipherType == CipherExtras::ZIGZAG_ROW_TRANSPOSITION) {
-#if DEFAULT_ROW_WIDTH != 7
-#error This needs to be changed when the default row width changes
-#endif
-            transposed_text[i] = text[i + 1];
-            transposed_text[i + 1] = text[i + 4];
-            transposed_text[i + 2] = text[i + 0];
-            transposed_text[i + 3] = text[i + 5];
-            transposed_text[i + 4] = text[i + 2];
-            transposed_text[i + 5] = text[i + 6];
-            transposed_text[i + 6] = text[i + 3];
-        } else {
-            emitMessage(FATAL, "applyRowTransposition: This branch was never supposed to be taken!");
-            exit(EXIT_CODES::CIPHER_INVALID);
         }
+    } else {
+        emitMessage(FATAL, "applyRowTransposition: This branch was never supposed to be taken!");
+        exit(EXIT_CODES::CIPHER_INVALID);
     }
-
 
 
     emitMessage(DEBUG, std::format(
@@ -288,7 +275,6 @@ void applyColumnTransposition(CipherExtras cipherType, std::string &text,
                     transposed_text, text.length(), transposed_text.length()));
 
     text = std::move(transposed_text);
-
 }
 
 void undoColumnTransposition(CipherExtras cipherType, std::string &text,
@@ -301,8 +287,8 @@ void undoColumnTransposition(CipherExtras cipherType, std::string &text,
     }
 
     uint64_t column_width = cipherType == CipherExtras::CUSTOM_COLUMNAR_TRANSPOSITION
-                            ? transposition_key.value().size()
-                            : DEFAULT_COLUMN_WIDTH;
+                                ? transposition_key.value().size()
+                                : DEFAULT_COLUMN_WIDTH;
 
     uint64_t column_grid_width = column_width * column_width;
 
@@ -317,28 +303,24 @@ void undoColumnTransposition(CipherExtras cipherType, std::string &text,
                 " REMAINDER IS " << untransposed_text.length() % column_grid_width << std::endl;
     }
 
-    for (uint64_t i = 0; i < text.length(); i += column_grid_width) {
-        if (cipherType == CipherExtras::CUSTOM_ROW_TRANSPOSITION) {
+    uint64_t row_height = text.length() / column_width;
 
-        } else if (cipherType == CipherExtras::REVERSE_ROW_TRANSPOSITION) {
-            for (uint64_t j = 0; j < column_width; j++) {
+
+    if (cipherType == CipherExtras::CUSTOM_COLUMNAR_TRANSPOSITION) {
+        uint64_t write_position = 0;
+
+        for (uint64_t j = 0; j < transposition_key->size(); j++) {
+            uint64_t col_index = transposition_key.value()[j] - 1;
+
+            for (uint64_t k = 0; k < row_height; k++) {
+                uint64_t read_pos = (k * column_width) + col_index;
+
+                untransposed_text[read_pos] = text[write_position++];
             }
-        } else if (cipherType == CipherExtras::ZIGZAG_ROW_TRANSPOSITION) {
-#if DEFAULT_COLUMN_WIDTH != 4
-#error This needs to be changed when the default row width changes
-#endif
-
-            untransposed_text[i + 3] = text[i + 6];
-            untransposed_text[i + 6] = text[i + 5];
-            untransposed_text[i + 2] = text[i + 4];
-            untransposed_text[i + 5] = text[i + 3];
-            untransposed_text[i + 0] = text[i + 2];
-            untransposed_text[i + 4] = text[i + 1];
-            untransposed_text[i + 1] = text[i];
-        } else {
-            emitMessage(FATAL, "applyRowTransposition: This branch was never supposed to be taken!");
-            exit(EXIT_CODES::CIPHER_INVALID);
         }
+    } else {
+        emitMessage(FATAL, "applyRowTransposition: This branch was never supposed to be taken!");
+        exit(EXIT_CODES::CIPHER_INVALID);
     }
 
     if (countTrailingSpaces(untransposed_text) > 1) {
