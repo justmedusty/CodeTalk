@@ -28,6 +28,7 @@
 #define ZIGZAG_ROW_TRANSPOSITION_STRING "ZIGZAG_ROW_TRANSPOSITION"
 #define REVERSE_ROW_TRANSPOSITION_STRING "REVERSE_ROW_TRANSPOSITION"
 #define CUSTOM_ROW_TRANSPOSITION_STRING "CUSTOM_ROW_TRANSPOSITION"
+#define CUSTOM_COLUMNAR_TRANSPOSITION_STRING "CUSTOM_COLMUNAR_TRANSPOSITION"
 
 
 
@@ -48,10 +49,10 @@ private:
 
     uint64_t getNumEntries();
     void parseEntry(uint64_t cipherNum);
-    static std::vector<uint8_t> parseColumnarTranspositionKey(const std::string& line);
+    static std::vector<uint8_t> parseTranspositionKey(const std::string& line);
     static Cipher *parseCipherType(std::string line);
     void parseCipherKey(std::string line,uint64_t cipherNum);
-    CipherExtras parseCipherExtras(std::string line);
+    static CipherExtras parseCipherExtras(std::string line);
 
     // Stacked ciphers are a possibility so it should include a list/ vector
     std::vector<std::unique_ptr<Cipher> > ciphers;

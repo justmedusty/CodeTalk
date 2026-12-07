@@ -100,6 +100,10 @@ CipherExtras Parser::parseCipherExtras(std::string line) {
             return REVERSE_ROW_TRANSPOSITION;
         }
 
+        if (line.starts_with(CUSTOM_COLUMNAR_TRANSPOSITION_STRING)) {
+            return CUSTOM_COLUMNAR_TRANSPOSITION;
+        }
+
         if (line.starts_with(CUSTOM_ROW_TRANSPOSITION_STRING)) {
             return CUSTOM_ROW_TRANSPOSITION;
         }
@@ -111,14 +115,15 @@ CipherExtras Parser::parseCipherExtras(std::string line) {
     if (line == "NONE") {
         return NONE;
     }
-
+    std::cout << "HERE!" << std::endl;
     emitMessage(ERROR, std::format("Parser::parseCipherExtras: Unknown CipherExtras {}", line));
     exit(EXIT_CODES::CIPHER_INVALID);
 }
 
 
-std::vector<uint8_t> Parser::parseColumnarTranspositionKey(const std::string &line) {
+std::vector<uint8_t> Parser::parseTranspositionKey(const std::string &line) {
     //example CUSTOM_ROW_TRANSPOSITION(5:4,1,3,2,5)
+    //example CUSTOM_COLUMNAR_TRANSPOSITION(6:1,4,2,5,4)
     uint64_t index = line.find('(') + 1;
     std::string key = line.substr(index, line.length() - index);
 
@@ -140,21 +145,21 @@ std::vector<uint8_t> Parser::parseColumnarTranspositionKey(const std::string &li
                                         &endptr, 10);
 
             if (num_elements == 0) {
-                emitMessage(ERROR, std::format("Parser::parseColumnarTranspositionKey: Could not parse {} as key",
+                emitMessage(ERROR, std::format("Parser::parseTranspositionKey: Could not parse {} as key",
                                                key));
                 exit(EXIT_CODES::KEY_INVALID);
             }
 
             if (errno == ERANGE) {
                 //strtoll sets ERANGE when the value is out of range
-                emitMessage(ERROR, std::format("Parser::parseColumnarTranspositionKey: Num Elements {} is out of range",
+                emitMessage(ERROR, std::format("Parser::parseTranspositionKey: Num Elements {} is out of range",
                                                key));
                 exit(EXIT_CODES::KEY_INVALID);
             }
 
             if (num_elements < MIN_TRANSPOSITIONAL_COLUMNS || num_elements > MAX_TRANSPOSITIONAL_COLUMNS) {
                 emitMessage(ERROR, std::format(
-                                "Parser::parseColumnarTranspositionKey: Num Elements {} is not valid, should be between {} and {}",
+                                "Parser::parseTranspositionKey: Num Elements {} is not valid, should be between {} and {}",
                                 key,MIN_TRANSPOSITIONAL_COLUMNS,MAX_TRANSPOSITIONAL_COLUMNS));
                 exit(EXIT_CODES::KEY_INVALID);
             }
@@ -184,7 +189,7 @@ std::vector<uint8_t> Parser::parseColumnarTranspositionKey(const std::string &li
 
             if ((next_key_value - i) > 3) {
                 emitMessage(ERROR, std::format(
-                                "Parse::parseColumnarTranspositionKey(): Your key {} contains too many digits, the maximum column width is {}!",
+                                "Parse::parseTranspositionKey(): Your key {} contains too many digits, the maximum column width is {}!",
                                 key,MAX_TRANSPOSITIONAL_COLUMNS));
                 exit(EXIT_CODES::KEY_INVALID);
             }
@@ -197,21 +202,21 @@ std::vector<uint8_t> Parser::parseColumnarTranspositionKey(const std::string &li
             uint64_t column_value = std::strtoll(current_value.c_str(), &endptr, 10);
 
             if (column_value == 0) {
-                emitMessage(ERROR, std::format("Parser::parseColumnarTranspositionKey: Could not parse {} as key",
+                emitMessage(ERROR, std::format("Parser::parseTranspositionKey: Could not parse {} as key",
                                                current_value));
                 exit(EXIT_CODES::KEY_INVALID);
             }
 
             if (errno == ERANGE) {
                 //strtoll sets ERANGE when the value is out of range
-                emitMessage(ERROR, std::format("Parser::parseColumnarTranspositionKey: Num Elements {} is out of range",
+                emitMessage(ERROR, std::format("Parser::parseTranspositionKey: Num Elements {} is out of range",
                                                key));
                 exit(EXIT_CODES::KEY_INVALID);
             }
 
             if (num_elements < 1 || num_elements < column_value) {
                 emitMessage(ERROR, std::format(
-                                "Parser::parseColumnarTranspositionKey: Column value {} is not valid, should be between 1 and {}",
+                                "Parser::parseTranspositionKey: Column value {} is not valid, should be between 1 and {}",
                                 column_value, num_elements));
                 exit(EXIT_CODES::KEY_INVALID);
             }
@@ -328,9 +333,9 @@ void Parser::parseEntry(uint64_t cipherNum) {
             if (in_cipher_extras) {
                 this->ciphers[cipherNum].get()->setExtras(parseCipherExtras(line));
 
-                if (this->ciphers[cipherNum].get()->getExtras() == CipherExtras::CUSTOM_ROW_TRANSPOSITION) {
+                if (this->ciphers[cipherNum].get()->getExtras() == CipherExtras::CUSTOM_ROW_TRANSPOSITION || this->ciphers[cipherNum].get()->getExtras() == CipherExtras::CUSTOM_COLUMNAR_TRANSPOSITION ) {
                     auto key = this->ciphers[cipherNum].get()->getKey();
-                    key.transposition_order = this->parseColumnarTranspositionKey(line);
+                    key.transposition_order = this->parseTranspositionKey(line);
                     this->ciphers[cipherNum].get()->setKey(key);
 
                     validateTranspositionalKey(

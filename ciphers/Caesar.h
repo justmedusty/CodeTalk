@@ -114,7 +114,7 @@ public:
 
         if (errno == ERANGE) {
             //strtoll sets ERANGE when the value is out of range
-            emitMessage(ERROR, std::format("Parser::parseColumnarTranspositionKey: Num Elements {} is out of range",
+            emitMessage(ERROR, std::format("Parser::parseTranspositionKey: Num Elements {} is out of range",
                                            key));
             exit(EXIT_CODES::KEY_INVALID);
         }
