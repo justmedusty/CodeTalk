@@ -17,7 +17,7 @@
 
 //Shared by all ciphers, this could be modified to include other languages if someone wanted
 //no spaces or symbols because it must remain easily speakable. spaces and symbols will be removed during encryption
-inline std::string CHARACTER_MAP = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz !?";
+inline std::string CHARACTER_MAP = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz !?_";
 inline auto CHARACTER_MAP_LENGTH = CHARACTER_MAP.length();
 
 

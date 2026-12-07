@@ -1,5 +1,5 @@
 SIMPLE_SUBSTITUTION
-"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz !?"->" !?0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
+"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz !?_"->" !?0123456789ABCDEFGHIJKLM_NOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
 EVERY_THIRD
 
 #Uses simple substitution cipher

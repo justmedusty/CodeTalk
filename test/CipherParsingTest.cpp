@@ -66,7 +66,7 @@ BOOST_AUTO_TEST_CASE(simple_sub_test) {
     BOOST_ASSERT(ciphers[0].get()->getExtras() == CipherExtras::EVERY_THIRD);
     BOOST_ASSERT(ciphers[0].get()->getKey().substitution_key.has_value());
     std::cout << ciphers[0].get()->getKey().substitution_key.value() << std::endl;
-    BOOST_ASSERT(ciphers[0].get()->getKey().substitution_key.value() == " !?0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz");
+    BOOST_ASSERT(ciphers[0].get()->getKey().substitution_key.value() == " !?0123456789ABCDEFGHIJKLM_NOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz");
 
 }
 
@@ -85,7 +85,7 @@ BOOST_AUTO_TEST_CASE(multi_cipher_test) {
     BOOST_ASSERT(!ciphers[0].get()->getKey().key_material.has_value());
     BOOST_ASSERT(ciphers[0].get()->getExtras() == CipherExtras::EVERY_OTHER);
     BOOST_ASSERT(ciphers[0].get()->getKey().substitution_key.has_value());
-    BOOST_ASSERT(ciphers[0].get()->getKey().substitution_key.value() == " !?0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz");
+    BOOST_ASSERT(ciphers[0].get()->getKey().substitution_key.value() == " !?0123456789ABCDEFGHIJKLMNOPQRST_UVWXYZabcdefghijklmnopqrstuvwxyz");
 
     BOOST_ASSERT(ciphers[1].get()->getCipherType() == CipherType::CAESAR);
     BOOST_ASSERT(ciphers[1].get()->getKey().cipherType == CipherType::CAESAR);
@@ -104,7 +104,7 @@ BOOST_AUTO_TEST_CASE(multi_cipher_test) {
     BOOST_ASSERT(ciphers[2].get()->getExtras() == CipherExtras::ZIGZAG_ROW_TRANSPOSITION);
     BOOST_ASSERT(ciphers[2].get()->getKey().substitution_key.has_value());
     std::cout << ciphers[2].get()->getKey().substitution_key.value() << std::endl;
-    BOOST_ASSERT(ciphers[2].get()->getKey().substitution_key.value() == " !?0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz");
+    BOOST_ASSERT(ciphers[2].get()->getKey().substitution_key.value() == " !?0123456789ABCDEFGHIJ_KLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz");
 
     BOOST_ASSERT(ciphers[3].get()->getCipherType() == CipherType::ONE_TIME_PAD);
     BOOST_ASSERT(ciphers[3].get()->getKey().cipherType == CipherType::ONE_TIME_PAD);

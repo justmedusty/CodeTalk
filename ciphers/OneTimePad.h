@@ -48,7 +48,7 @@ public:
                 break;
         }
 
-        std::string encrypted = std::string(plaintext.length(), ' ');
+        std::string encrypted = std::string(plaintext.length(), '_');
 
         for (size_t i = 0; i < plaintext.length(); i++) {
             encrypted[i] = CHARACTER_MAP[(getCharacterPosition(&plaintext[i]) + this->key.key_material.value()[i]) %
@@ -75,7 +75,7 @@ public:
             exit(EXIT_CODES::KEY_INVALID);
         }
 
-        std::string plaintext = std::string(ciphertext.length(), ' ');
+        std::string plaintext = std::string(ciphertext.length(), '_');
 
         for (size_t i = 0; i < plaintext.length(); i++) {
             plaintext[i] = CHARACTER_MAP[(getCharacterPosition(&ciphertext[i]) + (
@@ -116,7 +116,7 @@ public:
         uint64_t local_index = 0;
         for (uint64_t i = 0; i < num_values; i++) {
             current_size = 0;
-            std::string current_shift_value = std::string(2, ' ');
+            std::string current_shift_value = std::string(2, '_');
             while (key[index] != BREAK_CHAR) {
 
                 if (index == key.length()) {

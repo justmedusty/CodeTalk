@@ -41,7 +41,7 @@ public:
         }
 
         uint32_t shift = this->key.key_material.value()[0];
-        auto ciphertext = std::string(plaintext.length(), ' ');
+        auto ciphertext = std::string(plaintext.length(), '_');
 
         for (uint32_t i = 0; i < plaintext.length(); i++) {
             auto position = (getCharacterPosition(&plaintext[i]));
@@ -64,7 +64,7 @@ public:
             exit(EXIT_CODES::KEY_INVALID);
         }
         uint32_t shift = this->key.key_material.value()[0];
-        auto result = std::string(ciphertext.length(), ' ');
+        auto result = std::string(ciphertext.length(), '_');
 
 
         for (uint32_t i = 0; i < ciphertext.length(); i++) {

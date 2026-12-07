@@ -7,22 +7,24 @@
 #include <string>
 #include "../CodeTalk.h"
 
-void trimTrailingSpaces(std::string &text) {
-    while (!text.empty() && text.back() == ' ') {
+void trimTrailingUnderscores(std::string &text) {
+    while (!text.empty() && text.back() == '_') {
         text.pop_back();
     }
 }
 
-uint64_t countTrailingSpaces(std::string &text) {
+static uint64_t countTrailingUnderscores(std::string &text) {
     uint64_t counter = text.length();
-    uint64_t trailing_spaces = 0;
+    uint64_t trailing_underscores = 0;
 
     for (int64_t i = text.length() - 1; i >= 0; i--) {
-        if (text[i] != ' ') {
-            return trailing_spaces;
+        if (text[i] != '_') {
+            return trailing_underscores;
         }
-        trailing_spaces++;
+        trailing_underscores++;
     }
+
+    return trailing_underscores;
 }
 
 void applyNullCipher(CipherExtras cipherType, std::string &text) {
@@ -49,7 +51,7 @@ void applyNullCipher(CipherExtras cipherType, std::string &text) {
 
     uint64_t extra = text.length() % nullFactor != 0 ? nullFactor - (text.length() % nullFactor) : 0;
 
-    auto padded = std::string((text.length() * nullFactor) + extra, ' ');
+    auto padded = std::string((text.length() * nullFactor) + extra, '_');
 
     for (int i = 0; i < padded.size(); i++) {
         if (i % nullFactor == 0) {
@@ -91,7 +93,7 @@ void removeNullCipher(CipherExtras cipherType, std::string &text) {
         }
     }
 
-    auto decoded_text = std::string(text.length() / nullFactor, ' ');
+    auto decoded_text = std::string(text.length() / nullFactor, '_');
 
 
     uint64_t counter = 0;
@@ -121,8 +123,8 @@ void applyRowTransposition(CipherExtras cipherType, std::string &text,
 
     uint64_t padding_needed = text.length() % row_width != 0 ? row_width - (text.length() % row_width) : 0;
 
-    text.resize(text.length() + padding_needed, ' ');
-    auto transposed_text = std::string(text.length(), ' ');
+    text.resize(text.length() + padding_needed, '_');
+    auto transposed_text = std::string(text.length(), '_');
 
     emitMessage(DEBUG, std::format(
                     "applyRowTransposition: text {} at entry, and untransposed text {} , text length {} transposed text length {}",
@@ -180,8 +182,8 @@ void undoRowTransposition(CipherExtras cipherType, std::string &text,
                              : DEFAULT_ROW_WIDTH;
 
     uint64_t old_size = text.length() - text.length() % row_width;
-    text.resize(old_size, ' ');
-    auto untransposed_text = std::string(old_size, ' ');
+    text.resize(old_size, '_');
+    auto untransposed_text = std::string(old_size, '_');
 
     if (untransposed_text.length() % row_width != 0) {
         emitMessage(FATAL, "WEE WOO WEE WOO");
@@ -219,8 +221,8 @@ void undoRowTransposition(CipherExtras cipherType, std::string &text,
                     text,
                     untransposed_text, text.length(), untransposed_text.length()));
 
-    if (countTrailingSpaces(untransposed_text) > 1) {
-        trimTrailingSpaces(untransposed_text);
+    if (countTrailingUnderscores(untransposed_text) > 1) {
+        trimTrailingUnderscores(untransposed_text);
     }
     text = std::move(untransposed_text);
 }
@@ -240,9 +242,9 @@ void applyColumnTransposition(CipherExtras cipherType, std::string &text,
 
     uint64_t padding_needed = text.length() % column_width != 0 ? column_width - (text.length() % column_width) : 0;
 
-    text.resize(text.length() + padding_needed, ' ');
+    text.resize(text.length() + padding_needed, '_');
 
-    std::string transposed_text = std::string(text.length(), ' ');
+    std::string transposed_text = std::string(text.length(), '_');
 
     emitMessage(DEBUG, std::format(
                     "applyColumnTransposition: text {} at entry, and untransposed text {} , text length {} transposed text length {}",
@@ -252,17 +254,8 @@ void applyColumnTransposition(CipherExtras cipherType, std::string &text,
     uint64_t row_height = text.length() / column_width;
 
     if (cipherType == CipherExtras::CUSTOM_COLUMNAR_TRANSPOSITION) {
-        uint64_t write_position = 0;
 
-        for (uint64_t j = 0; j < transposition_key->size(); j++) {
-            uint64_t col_index = transposition_key.value()[j] - 1;
 
-            for (uint64_t k = 0; k < row_height; k++) {
-                uint64_t read_pos = (k * column_width) + col_index;
-
-                transposed_text[write_position++] = text[read_pos];
-            }
-        }
     } else {
         emitMessage(FATAL, "applyRowTransposition: This branch was never supposed to be taken!");
         exit(EXIT_CODES::CIPHER_INVALID);
@@ -294,8 +287,8 @@ void undoColumnTransposition(CipherExtras cipherType, std::string &text,
 
     const uint64_t old_size = text.length() - text.length() % column_width;
 
-    text.resize(old_size, ' ');
-    auto untransposed_text = std::string(old_size, ' ');
+    text.resize(old_size, '_');
+    auto untransposed_text = std::string(old_size, '_');
 
     if (untransposed_text.length() % column_grid_width != 0) {
         emitMessage(FATAL, "WEE WOO WEE WOO");
@@ -323,8 +316,8 @@ void undoColumnTransposition(CipherExtras cipherType, std::string &text,
         exit(EXIT_CODES::CIPHER_INVALID);
     }
 
-    if (countTrailingSpaces(untransposed_text) > 1) {
-        trimTrailingSpaces(untransposed_text);
+    if (countTrailingUnderscores(untransposed_text) > 1) {
+        trimTrailingUnderscores(untransposed_text);
     }
     text = std::move(untransposed_text);
 }

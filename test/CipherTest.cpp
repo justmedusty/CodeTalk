@@ -46,7 +46,7 @@ BOOST_AUTO_TEST_CASE(test_caesar_cipher_encryption2) {
     std::cout << "test_caesar_cipher_encryption: output is : " << output << std::endl;
     output = cipher->decrypt(output);
     std::cout << "test_caesar_cipher_encryption: decryption output is : " << output << std::endl;
-    trimTrailingSpaces(output);
+    trimTrailingUnderscores(output);
     BOOST_ASSERT(input == output);
 }
 
@@ -107,7 +107,7 @@ BOOST_AUTO_TEST_CASE(test_simple_sub_cipher2) {
     std::cout << "test_simple_sub_cipher2: output is : " << output << std::endl;
     output = cipher->decrypt(output);
     std::cout << "test_simple_sub_cipher2: decryption output is : " << output << std::endl;
-    trimTrailingSpaces(output);
+    trimTrailingUnderscores(output);
     BOOST_ASSERT(output == input);
 }
 
@@ -135,7 +135,7 @@ BOOST_AUTO_TEST_CASE(test_multi_cipher) {
         auto cipher = ciphers[i].get();
         input = cipher->decrypt(input);
     }
-    trimTrailingSpaces(input);
+    trimTrailingUnderscores(input);
     std::cout << "test_simple_sub_cipher: decryption output is : " << input << std::endl;
     BOOST_ASSERT(input == original);
 }

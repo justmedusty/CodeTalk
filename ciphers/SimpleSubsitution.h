@@ -13,7 +13,7 @@ public:
     SimpleSubstitutionCipher() {
         this->setCipherType(CipherType::SIMPLE_SUBSTITUTION);
         this->key = CipherKey(CipherType::SIMPLE_SUBSTITUTION);
-        this->key.substitution_key = std::string(1, ' ');
+        this->key.substitution_key = std::string(1, '_');
     }
     std::string encrypt(std::string plaintext) override {
 
@@ -35,7 +35,7 @@ public:
                 break;
         }
 
-        std::string ciphertext = std::string(plaintext.length(), ' ');
+        std::string ciphertext = std::string(plaintext.length(), '_');
         std::cout << plaintext.length() << std::endl;
         std::cout << ciphertext.length() << std::endl;
         for (uint64_t i = 0; i < plaintext.length(); i++) {
@@ -50,7 +50,7 @@ public:
 
 
 
-        std::string plaintext = std::string(ciphertext.length(), ' ');
+        std::string plaintext = std::string(ciphertext.length(), '_');
 
         for (uint64_t i = 0; i < ciphertext.length(); i++) {
             uint64_t cipherPos = this->getCharacterPositon(ciphertext.at(i));
@@ -79,13 +79,13 @@ public:
     }
 
     void parseKey(std::string &key) override {
-        std::string keyMap = std::string(CHARACTER_MAP_LENGTH, ' ');
+        std::string keyMap = std::string(CHARACTER_MAP_LENGTH, '_');
         uint64_t start = key.find("->\"") + sizeof("->\"" ) - 1;
         std::string substring = key.substr(start, key.length() - start - 1 /* Exclude the trailing quotation mark*/);
 
         if (substring.length() != CHARACTER_MAP_LENGTH) {
-            emitMessage(FATAL, std::format("SimpleSubstitutionCipher::parseKey(): Invalid key length {}",
-                                           substring.length()));
+            emitMessage(FATAL, std::format("SimpleSubstitutionCipher::parseKey(): Invalid key length {} for key '{}'. Expected length is {} and map contents {}",
+                                           substring.length(),substring,CHARACTER_MAP_LENGTH,CHARACTER_MAP));
             exit(EXIT_CODES::KEY_INVALID);
         }
 
