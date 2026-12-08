@@ -38,6 +38,12 @@ public:
             case CUSTOM_ROW_TRANSPOSITION:
                 applyRowTransposition(this->getExtras(), plaintext, this->key.transposition_order);
                 break;
+            case CUSTOM_COLUMNAR_TRANSPOSITION:
+                applyColumnTransposition(this->getExtras(), plaintext, this->key.transposition_order);
+                break;
+            case RAIL_FENCE_TRANSPOSITION:
+                emitMessage(ERROR, "Rail fence transposition: not implemented!");
+                break;
         }
 
         uint32_t shift = this->key.key_material.value()[0];
@@ -95,6 +101,12 @@ public:
             case ZIGZAG_ROW_TRANSPOSITION:
             case CUSTOM_ROW_TRANSPOSITION:
                 undoRowTransposition(this->getExtras(), result, this->key.transposition_order);
+                break;
+            case CUSTOM_COLUMNAR_TRANSPOSITION:
+                undoColumnTransposition(this->getExtras(), result, this->key.transposition_order);
+                break;
+            case RAIL_FENCE_TRANSPOSITION:
+                emitMessage(ERROR, "Rail fence transposition: not implemented!");
                 break;
         }
 

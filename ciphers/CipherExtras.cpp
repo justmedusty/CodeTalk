@@ -246,16 +246,25 @@ void applyColumnTransposition(CipherExtras cipherType, std::string &text,
 
     std::string transposed_text = std::string(text.length(), '_');
 
+
     emitMessage(DEBUG, std::format(
-                    "applyColumnTransposition: text {} at entry, and untransposed text {} , text length {} transposed text length {}",
+                    "applyColumnTransposition: text {} at entry, and transposed text {} , text length {} transposed text length {}",
                     text,
                     transposed_text, text.length(), transposed_text.length()));
 
     uint64_t row_height = text.length() / column_width;
 
+    for (uint64_t i = 0; i < column_width; i++) {
+    }
+
     if (cipherType == CipherExtras::CUSTOM_COLUMNAR_TRANSPOSITION) {
-
-
+        uint64_t read_index = 0;
+        for (uint64_t i = 0; i < column_width; i++) {
+            uint64_t column = transposition_key.value()[i];
+            for (uint64_t j = 0; j < row_height; j++) {
+                transposed_text[read_index++] = text[(j * column_width) + (column - 1)];
+            }
+        }
     } else {
         emitMessage(FATAL, "applyRowTransposition: This branch was never supposed to be taken!");
         exit(EXIT_CODES::CIPHER_INVALID);
@@ -263,7 +272,7 @@ void applyColumnTransposition(CipherExtras cipherType, std::string &text,
 
 
     emitMessage(DEBUG, std::format(
-                    "applyColumnTransposition: text {} at exit, and untransposed text {} , text length {} transposed text length {}",
+                    "applyColumnTransposition: text {} at exit, and transposed text {} , text length {} transposed text length {}",
                     text,
                     transposed_text, text.length(), transposed_text.length()));
 
@@ -283,32 +292,26 @@ void undoColumnTransposition(CipherExtras cipherType, std::string &text,
                                 ? transposition_key.value().size()
                                 : DEFAULT_COLUMN_WIDTH;
 
-    uint64_t column_grid_width = column_width * column_width;
 
     const uint64_t old_size = text.length() - text.length() % column_width;
 
     text.resize(old_size, '_');
     auto untransposed_text = std::string(old_size, '_');
 
-    if (untransposed_text.length() % column_grid_width != 0) {
+    if (untransposed_text.length() % column_width != 0) {
         emitMessage(FATAL, "WEE WOO WEE WOO");
-        std::cout << "TEXT LENGTH " << untransposed_text.length() << " AND COLUMN GRID WIDTH " << column_grid_width <<
-                " REMAINDER IS " << untransposed_text.length() % column_grid_width << std::endl;
+        std::cout << "TEXT LENGTH " << untransposed_text.length() << " AND COLUMN GRID WIDTH " << column_width <<
+                " REMAINDER IS " << untransposed_text.length() % column_width << std::endl;
     }
 
     uint64_t row_height = text.length() / column_width;
 
-
     if (cipherType == CipherExtras::CUSTOM_COLUMNAR_TRANSPOSITION) {
-        uint64_t write_position = 0;
-
-        for (uint64_t j = 0; j < transposition_key->size(); j++) {
-            uint64_t col_index = transposition_key.value()[j] - 1;
-
-            for (uint64_t k = 0; k < row_height; k++) {
-                uint64_t read_pos = (k * column_width) + col_index;
-
-                untransposed_text[read_pos] = text[write_position++];
+        uint64_t read_index = 0;
+        for (uint64_t i = 0; i < column_width; i++) {
+            uint64_t column = transposition_key.value()[i];
+            for (uint64_t j = 0; j < row_height; j++) {
+                untransposed_text[(j * column_width) + (column - 1)] = text[read_index++];
             }
         }
     } else {

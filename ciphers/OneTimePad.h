@@ -44,7 +44,13 @@ public:
             case REVERSE_ROW_TRANSPOSITION:
             case ZIGZAG_ROW_TRANSPOSITION:
             case CUSTOM_ROW_TRANSPOSITION:
-                applyRowTransposition(this->getExtras(), plaintext,this->key.transposition_order);
+                applyRowTransposition(this->getExtras(), plaintext, this->key.transposition_order);
+                break;
+            case CUSTOM_COLUMNAR_TRANSPOSITION:
+                applyColumnTransposition(this->getExtras(), plaintext, this->key.transposition_order);
+                break;
+            case RAIL_FENCE_TRANSPOSITION:
+                emitMessage(ERROR, "Rail fence transposition: not implemented!");
                 break;
         }
 
@@ -56,13 +62,10 @@ public:
         }
 
 
-
         return std::move(encrypted);
     }
 
     std::string decrypt(std::string &ciphertext) override {
-
-
         if (!this->key.key_material.has_value()) {
             emitMessage(FATAL, "OneTimePadCipher::decrypt() : Key not found!");
             exit(EXIT_CODES::KEY_INVALID);
@@ -99,6 +102,9 @@ public:
             case CUSTOM_ROW_TRANSPOSITION:
                 undoRowTransposition(this->getExtras(), plaintext, this->key.transposition_order);
                 break;
+            case CUSTOM_COLUMNAR_TRANSPOSITION:
+                undoColumnTransposition(this->getExtras(), plaintext, this->key.transposition_order);
+                break;
         }
 
         return std::move(plaintext);
@@ -118,7 +124,6 @@ public:
             current_size = 0;
             std::string current_shift_value = std::string(2, '_');
             while (key[index] != BREAK_CHAR) {
-
                 if (index == key.length()) {
                     break;
                 }
@@ -150,7 +155,7 @@ public:
             index++;
             local_index = 0;
             char *endptr;
-            int64_t shift_value = std::strtoll(current_shift_value.c_str(),&endptr, 10);
+            int64_t shift_value = std::strtoll(current_shift_value.c_str(), &endptr, 10);
 
             if (shift_value <= 0 || shift_value > CHARACTER_MAP_LENGTH) {
                 emitMessage(ERROR, std::format("OneTimePadCipher::parseKey(): {} is an invalid shift value!",

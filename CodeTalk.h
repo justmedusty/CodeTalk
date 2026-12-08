@@ -7,7 +7,7 @@
 
 //Program centric definitions
 #define DEFAULT_ROW_WIDTH 7
-#define DEFAULT_COLUMN_WIDTH 4 // this is lower because it requires a 4x4 grid whereas with rows you only need a max of row width - 1 padding, this if it were 7 would add a LOT more padding
+#define DEFAULT_COLUMN_WIDTH 4
 
 enum CipherType {
     UNKNOWN,

@@ -50,6 +50,28 @@ BOOST_AUTO_TEST_CASE(test_caesar_cipher_encryption2) {
     BOOST_ASSERT(input == output);
 }
 
+
+BOOST_AUTO_TEST_CASE(test_caesar_cipher_with_columnar_transposition) {
+    Parser parser{"../examples/CaesarColumnarTransposition1"};
+    parser.parse();
+
+    std::vector<std::unique_ptr<Cipher> > ciphers;
+
+    parser.extractCiphers(ciphers);
+
+    std::string input = "Hello!";
+
+    auto cipher = ciphers[0].get();
+    std::string output = cipher->encrypt(input);
+
+    BOOST_ASSERT(output != input);
+    std::cout << "test_caesar_cipher_encryption: output is : " << output << std::endl;
+    output = cipher->decrypt(output);
+    std::cout << "test_caesar_cipher_encryption: decryption output is : " << output << std::endl;
+    trimTrailingUnderscores(output);
+    BOOST_ASSERT(input == output);
+}
+
 BOOST_AUTO_TEST_CASE(test_one_time_pad_cipher_encryption) {
     Parser parser{"../examples/OneTimePad1"};
     parser.parse();

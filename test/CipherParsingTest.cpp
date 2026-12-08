@@ -25,6 +25,31 @@ BOOST_AUTO_TEST_CASE(test_caesar_cipher) {
 
 }
 
+BOOST_AUTO_TEST_CASE(test_caesar_cipher_columnar_trans) {
+
+    Parser parser {"../examples/CaesarColumnarTransposition1"};
+    parser.parse();
+
+    std::vector<std::unique_ptr<Cipher>> ciphers;
+
+    parser.extractCiphers(ciphers);
+
+    BOOST_ASSERT(ciphers[0].get()->getCipherType() == CipherType::CAESAR);
+    BOOST_ASSERT(ciphers[0].get()->getKey().cipherType == CipherType::CAESAR);
+    BOOST_ASSERT(ciphers[0].get()->getKey().key_material.value()[0] == 19);
+    BOOST_ASSERT(ciphers[0].get()->getExtras() == CipherExtras::CUSTOM_COLUMNAR_TRANSPOSITION);
+    BOOST_ASSERT(ciphers[0].get()->getKey().transposition_order.has_value());
+    BOOST_ASSERT(ciphers[0].get()->getKey().transposition_order.value().size() == 5);
+    BOOST_ASSERT(ciphers[0].get()->getKey().transposition_order.value()[0] = 2);
+    BOOST_ASSERT(ciphers[0].get()->getKey().transposition_order.value()[1] = 5);
+    BOOST_ASSERT(ciphers[0].get()->getKey().transposition_order.value()[2] = 3);
+    BOOST_ASSERT(ciphers[0].get()->getKey().transposition_order.value()[3] = 1);
+    BOOST_ASSERT(ciphers[0].get()->getKey().transposition_order.value()[4] = 4);
+
+
+}
+
+
 BOOST_AUTO_TEST_CASE(one_time_pad_test) {
     Parser parser {"../examples/OneTimePad1"};
     parser.parse();
