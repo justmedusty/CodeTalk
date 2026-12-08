@@ -298,6 +298,11 @@ void undoColumnTransposition(CipherExtras cipherType, std::string &text,
     text.resize(old_size, '_');
     auto untransposed_text = std::string(old_size, '_');
 
+    emitMessage(DEBUG, std::format(
+            "undoColumnTransposition: text {} at entry, and transposed text {} , text length {} transposed text length {}",
+            text,
+            untransposed_text, text.length(), untransposed_text.length()));
+
     if (untransposed_text.length() % column_width != 0) {
         emitMessage(FATAL, "WEE WOO WEE WOO");
         std::cout << "TEXT LENGTH " << untransposed_text.length() << " AND COLUMN GRID WIDTH " << column_width <<
@@ -318,6 +323,11 @@ void undoColumnTransposition(CipherExtras cipherType, std::string &text,
         emitMessage(FATAL, "applyRowTransposition: This branch was never supposed to be taken!");
         exit(EXIT_CODES::CIPHER_INVALID);
     }
+
+    emitMessage(DEBUG, std::format(
+                "undoColumnTransposition: text {} at exit, and transposed text {} , text length {} transposed text length {}",
+                text,
+                untransposed_text, text.length(), untransposed_text.length()));
 
     if (countTrailingUnderscores(untransposed_text) > 1) {
         trimTrailingUnderscores(untransposed_text);

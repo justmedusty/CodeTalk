@@ -19,6 +19,9 @@ add_library(CodeTalkCore
         ciphers/CipherExtras.h
         ciphers/SimpleSubsitution.h
         ciphers/OneTimePad.h
+        cli/CLIArgParsing.cpp
+        cli/CLIArgParsing.h
+        ciphers/Vigenere.h
 )
 
 add_executable(CodeTalk main.cpp

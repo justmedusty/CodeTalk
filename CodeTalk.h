@@ -15,8 +15,7 @@ enum CipherType {
     CUSTOM_EXPRESSION,
     ONE_TIME_PAD,
     SIMPLE_SUBSTITUTION,
-    POLYBIUS_SQUARE,
-    PLAYFAIR
+    VIGENERE
 };
 
 //Throws random junk in and the only meaningful letter is every Xth character, this is not its own cipher but used in conjunction with another cipher

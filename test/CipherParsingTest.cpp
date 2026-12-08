@@ -126,7 +126,7 @@ BOOST_AUTO_TEST_CASE(multi_cipher_test) {
     BOOST_ASSERT(ciphers[2].get()->getCipherType() == CipherType::SIMPLE_SUBSTITUTION);
     BOOST_ASSERT(ciphers[2].get()->getKey().cipherType == CipherType::SIMPLE_SUBSTITUTION);
     BOOST_ASSERT(!ciphers[2].get()->getKey().key_material.has_value());
-    BOOST_ASSERT(ciphers[2].get()->getExtras() == CipherExtras::ZIGZAG_ROW_TRANSPOSITION);
+    BOOST_ASSERT(ciphers[2].get()->getExtras() == CipherExtras::CUSTOM_COLUMNAR_TRANSPOSITION);
     BOOST_ASSERT(ciphers[2].get()->getKey().substitution_key.has_value());
     std::cout << ciphers[2].get()->getKey().substitution_key.value() << std::endl;
     BOOST_ASSERT(ciphers[2].get()->getKey().substitution_key.value() == " !?0123456789ABCDEFGHIJ_KLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz");
@@ -134,7 +134,7 @@ BOOST_AUTO_TEST_CASE(multi_cipher_test) {
     BOOST_ASSERT(ciphers[3].get()->getCipherType() == CipherType::ONE_TIME_PAD);
     BOOST_ASSERT(ciphers[3].get()->getKey().cipherType == CipherType::ONE_TIME_PAD);
     BOOST_ASSERT(ciphers[3].get()->getKey().key_material.has_value());
-    BOOST_ASSERT(ciphers[3].get()->getExtras() == CipherExtras::EVERY_OTHER);
+    BOOST_ASSERT(ciphers[3].get()->getExtras() == CipherExtras::NONE);
     BOOST_ASSERT(!ciphers[3].get()->getKey().substitution_key.has_value());
 
 
