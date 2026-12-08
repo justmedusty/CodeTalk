@@ -43,7 +43,7 @@ public:
         std::string ciphertext = std::string(plaintext.length(), '_');
         std::cout << plaintext.length() << std::endl;
         std::cout << ciphertext.length() << std::endl;
-        for (uint64_t i = 0; i < plaintext.length(); i++) {
+        for (std::uint64_t i = 0; i < plaintext.length(); i++) {
             int64_t basePos = Cipher::getCharacterPosition(&plaintext[i]);
             ciphertext[i] = this->key.substitution_key.value()[basePos];
         }
@@ -54,8 +54,8 @@ public:
     std::string decrypt(std::string &ciphertext) override {
         std::string plaintext = std::string(ciphertext.length(), '_');
 
-        for (uint64_t i = 0; i < ciphertext.length(); i++) {
-            uint64_t cipherPos = this->getCharacterPositon(ciphertext.at(i));
+        for (std::uint64_t i = 0; i < ciphertext.length(); i++) {
+            std::uint64_t cipherPos = this->getCharacterPositon(ciphertext.at(i));
             plaintext[i] = CHARACTER_MAP[cipherPos];
         }
 
@@ -88,7 +88,7 @@ public:
 
     void parseKey(std::string &key) override {
         std::string keyMap = std::string(CHARACTER_MAP_LENGTH, '_');
-        uint64_t start = key.find("->\"") + sizeof("->\"") - 1;
+        std::uint64_t start = key.find("->\"") + sizeof("->\"") - 1;
         std::string substring = key.substr(start, key.length() - start - 1 /* Exclude the trailing quotation mark*/);
 
         if (substring.length() != CHARACTER_MAP_LENGTH) {
@@ -98,7 +98,7 @@ public:
             exit(EXIT_CODES::KEY_INVALID);
         }
 
-        for (uint64_t i = 0; i < CHARACTER_MAP_LENGTH; i++) {
+        for (std::uint64_t i = 0; i < CHARACTER_MAP_LENGTH; i++) {
             if (!substring.contains(CHARACTER_MAP[i])) {
                 emitMessage(FATAL, std::format("SimpleSubstitutionCipher::parseKey(): Invalid character {}",
                                                CHARACTER_MAP[i]));
@@ -110,13 +110,13 @@ public:
     }
 
 private:
-    uint64_t getCharacterPositon(char character) {
+    std::uint64_t getCharacterPositon(char character) {
         if (!this->key.substitution_key.has_value()) {
             emitMessage(FATAL, "SimpleSubstitutionCipher::getCharacterPosition(): key must not be empty!");
             exit(EXIT_CODES::KEY_INVALID);
         }
 
-        for (uint64_t i = 0; i < CHARACTER_MAP_LENGTH; i++) {
+        for (std::uint64_t i = 0; i < CHARACTER_MAP_LENGTH; i++) {
             if (character == this->key.substitution_key.value()[i]) {
                 return i;
             }

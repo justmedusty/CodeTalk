@@ -20,7 +20,7 @@ public:
     OneTimePadCipher() {
         this->setCipherType(CipherType::ONE_TIME_PAD);
         this->key = CipherKey(CipherType::ONE_TIME_PAD);
-        this->key.key_material = std::vector<uint8_t>();
+        this->key.key_material = std::vector<std::uint8_t>();
     }
 
     std::string encrypt(std::string plaintext) override {
@@ -105,6 +105,9 @@ public:
             case CUSTOM_COLUMNAR_TRANSPOSITION:
                 undoColumnTransposition(this->getExtras(), plaintext, this->key.transposition_order);
                 break;
+            case RAIL_FENCE_TRANSPOSITION:
+                emitMessage(ERROR, "Rail fence transposition: not implemented!");
+                break;
         }
 
         return std::move(plaintext);
@@ -116,11 +119,11 @@ public:
             exit(EXIT_CODES::KEY_INVALID);
         }
         std::string current_value;
-        uint64_t index = 0;
-        uint64_t num_values = std::ranges::count(key,BREAK_CHAR) + 1;
-        uint64_t current_size = 0;
-        uint64_t local_index = 0;
-        for (uint64_t i = 0; i < num_values; i++) {
+        std::uint64_t index = 0;
+        std::uint64_t num_values = std::ranges::count(key,BREAK_CHAR) + 1;
+        std::uint64_t current_size = 0;
+        std::uint64_t local_index = 0;
+        for (std::uint64_t i = 0; i < num_values; i++) {
             current_size = 0;
             std::string current_shift_value = std::string(2, '_');
             while (key[index] != BREAK_CHAR) {
@@ -163,12 +166,12 @@ public:
                 exit(EXIT_CODES::KEY_INVALID);
             }
 
-            this->key.key_material->push_back(static_cast<uint8_t>(shift_value));
+            this->key.key_material->push_back(static_cast<std::uint8_t>(shift_value));
         }
     }
 
 private:
-    static void validateKeyValue(uint64_t value) {
+    static void validateKeyValue(std::uint64_t value) {
         if (value > CHARACTER_MAP_LENGTH) {
             emitMessage(ERROR, std::format(
                             "OneTimePadCipher::validateKeyValue(): The value {} is not valid as it is outside the range of the character map length {}",

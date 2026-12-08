@@ -31,15 +31,15 @@ Cipher *Parser::parseCipherType(std::string line) {
     exit(EXIT_CODES::CIPHER_INVALID);
 }
 
-void Parser::parseCipherKey(std::string line, uint64_t cipherNum) {
+void Parser::parseCipherKey(std::string line, std::uint64_t cipherNum) {
     this->ciphers[cipherNum].get()->parseKey(line);
 }
 
 
-void validateTranspositionalKey(uint64_t num_columns, std::vector<uint8_t> &key) {
+void validateTranspositionalKey(std::uint64_t num_columns, std::vector<std::uint8_t> &key) {
     //This can be optimized later
-    for (uint64_t i = 0; i < num_columns; i++) {
-        for (uint64_t j = 0; j < key.size(); j++) {
+    for (std::uint64_t i = 0; i < num_columns; i++) {
+        for (std::uint64_t j = 0; j < key.size(); j++) {
             if (i + 1 == key[j]) {
                 goto good;
             }
@@ -121,18 +121,18 @@ CipherExtras Parser::parseCipherExtras(std::string line) {
 }
 
 
-std::vector<uint8_t> Parser::parseTranspositionKey(const std::string &line) {
+std::vector<std::uint8_t> Parser::parseTranspositionKey(const std::string &line) {
     //example CUSTOM_ROW_TRANSPOSITION(5:4,1,3,2,5)
     //example CUSTOM_COLUMNAR_TRANSPOSITION(6:1,4,2,5,4)
-    uint64_t index = line.find('(') + 1;
+    std::uint64_t index = line.find('(') + 1;
     std::string key = line.substr(index, line.length() - index);
 
     int64_t num_elements = 0;
-    std::vector<uint8_t> transpositional_keys;
+    std::vector<std::uint8_t> transpositional_keys;
 
-    uint64_t key_index = 0;
+    std::uint64_t key_index = 0;
     bool in_key = false;
-    for (uint64_t i = 0; i < key.length(); i++) {
+    for (std::uint64_t i = 0; i < key.length(); i++) {
         if (key[i] == '(' || key[i] == ')') {
             continue;
         }
@@ -173,7 +173,7 @@ std::vector<uint8_t> Parser::parseTranspositionKey(const std::string &line) {
 
 
         if (in_key) {
-            uint64_t next_key_value = i;
+            std::uint64_t next_key_value = i;
             while (key[i] == ',' || key[i] == ':') {
                 i++;
             }
@@ -199,7 +199,7 @@ std::vector<uint8_t> Parser::parseTranspositionKey(const std::string &line) {
 
             errno = 0;
             char *endptr;
-            uint64_t column_value = std::strtoll(current_value.c_str(), &endptr, 10);
+            std::uint64_t column_value = std::strtoll(current_value.c_str(), &endptr, 10);
 
             if (column_value == 0) {
                 emitMessage(ERROR, std::format("Parser::parseTranspositionKey: Could not parse {} as key",
@@ -230,7 +230,7 @@ std::vector<uint8_t> Parser::parseTranspositionKey(const std::string &line) {
     return std::move(transpositional_keys);
 }
 
-uint64_t Parser::getNumEntries() {
+std::uint64_t Parser::getNumEntries() {
     std::ifstream entryFile(this->cipherFile);
     if (!entryFile.is_open()) {
         emitMessage(FATAL, std::format("getNumEntries: Could not open file {}", this->cipherFile));
@@ -238,8 +238,8 @@ uint64_t Parser::getNumEntries() {
     }
     std::stack<std::string> stack;
     std::string line;
-    uint64_t cipherStartCount = 0;
-    uint64_t cipherEndCount = 0;
+    std::uint64_t cipherStartCount = 0;
+    std::uint64_t cipherEndCount = 0;
     while (std::getline(entryFile, line)) {
         if (line == "CIPHER_START") {
             if (!stack.empty() && stack.top() == "CIPHER_START") {
@@ -273,7 +273,7 @@ uint64_t Parser::getNumEntries() {
     }
 
     //Cipher tags are only used by multi cipher cipher files, so if there are none the number of ciphers is one
-    uint64_t cipherCount = cipherStartCount == 0 ? 1 : cipherStartCount;
+    std::uint64_t cipherCount = cipherStartCount == 0 ? 1 : cipherStartCount;
 
     if (cipherCount > 1) {
         this->stacked_ciphers = true;
@@ -283,7 +283,7 @@ uint64_t Parser::getNumEntries() {
 }
 
 
-void Parser::parseEntry(uint64_t cipherNum) {
+void Parser::parseEntry(std::uint64_t cipherNum) {
     std::ifstream entryFile(this->cipherFile);
 
     if (!entryFile.is_open()) {
@@ -296,7 +296,7 @@ void Parser::parseEntry(uint64_t cipherNum) {
     bool in_cipher_definition = true; //first thing expected so true to begin with
     bool in_key = false;
     bool in_cipher_extras = false;
-    uint64_t cipherCount = 0;
+    std::uint64_t cipherCount = 0;
 
 
     while (std::getline(entryFile, line)) {
@@ -368,10 +368,10 @@ void Parser::parse() {
         exit(EXIT_CODES::FILE_NOT_FOUND);
     }
 
-    uint64_t numCiphers = getNumEntries();
+    std::uint64_t numCiphers = getNumEntries();
     this->ciphers.resize(numCiphers);
 
-    for (uint64_t i = 0; i < numCiphers; i++) {
+    for (std::uint64_t i = 0; i < numCiphers; i++) {
         this->parseEntry(i);
     }
 }

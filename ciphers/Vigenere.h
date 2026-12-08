@@ -12,7 +12,7 @@ public:
     VigenereCipher() {
         this->setCipherType(CipherType::VIGENERE);
         this->key = CipherKey(CipherType::VIGENERE);
-        this->key.key_material = std::vector<uint8_t>();
+        this->key.key_material = std::vector<std::uint8_t>();
     }
 
     std::string encrypt(std::string plaintext) override {
@@ -45,10 +45,10 @@ public:
                 break;
         }
 
-        uint32_t shift = this->key.key_material.value()[0];
+        std::uint32_t shift = this->key.key_material.value()[0];
         auto ciphertext = std::string(plaintext.length(), '_');
 
-        for (uint32_t i = 0; i < plaintext.length(); i++) {
+        for (std::uint32_t i = 0; i < plaintext.length(); i++) {
             auto position = (getCharacterPosition(&plaintext[i]));
 
             if (position < 0) {
@@ -70,11 +70,11 @@ public:
             emitMessage(FATAL, "VigenereCipher::decrypt(): Invalid key type or key not set!");
             exit(EXIT_CODES::KEY_INVALID);
         }
-        uint32_t shift = this->key.key_material.value()[0];
+        std::uint32_t shift = this->key.key_material.value()[0];
         auto result = std::string(ciphertext.length(), '_');
 
 
-        for (uint32_t i = 0; i < ciphertext.length(); i++) {
+        for (std::uint32_t i = 0; i < ciphertext.length(); i++) {
             auto position = (getCharacterPosition(&ciphertext[i]));
 
             if (position < 0) {

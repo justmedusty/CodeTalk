@@ -9,6 +9,8 @@
 #define DEFAULT_ROW_WIDTH 7
 #define DEFAULT_COLUMN_WIDTH 4
 
+#define CHARACTER_MAP_STRING "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz !?_"
+
 enum CipherType {
     UNKNOWN,
     CAESAR,

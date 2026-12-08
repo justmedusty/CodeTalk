@@ -23,10 +23,10 @@ public:
     ~CipherKey() = default;
 
     CipherType cipherType;
-    std::optional<std::vector<uint8_t> > key_material;
+    std::optional<std::vector<std::uint8_t> > key_material;
     std::optional<std::string> substitution_key;
     CipherExtras extras = NONE; // default is none
-    std::optional<std::vector<uint8_t> > transposition_order; // only if using columnar transposition
+    std::optional<std::vector<std::uint8_t> > transposition_order; // only if using columnar transposition
 private:
 };
 #endif //CODETALK_CIPHERKEY_H

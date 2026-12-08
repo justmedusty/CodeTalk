@@ -47,11 +47,11 @@ public:
 
 private:
 
-    uint64_t getNumEntries();
-    void parseEntry(uint64_t cipherNum);
-    static std::vector<uint8_t> parseTranspositionKey(const std::string& line);
+    std::uint64_t getNumEntries();
+    void parseEntry(std::uint64_t cipherNum);
+    static std::vector<std::uint8_t> parseTranspositionKey(const std::string& line);
     static Cipher *parseCipherType(std::string line);
-    void parseCipherKey(std::string line,uint64_t cipherNum);
+    void parseCipherKey(std::string line,std::uint64_t cipherNum);
     static CipherExtras parseCipherExtras(std::string line);
 
     // Stacked ciphers are a possibility so it should include a list/ vector

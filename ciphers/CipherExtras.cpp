@@ -13,9 +13,9 @@ void trimTrailingUnderscores(std::string &text) {
     }
 }
 
-static uint64_t countTrailingUnderscores(std::string &text) {
-    uint64_t counter = text.length();
-    uint64_t trailing_underscores = 0;
+static std::uint64_t countTrailingUnderscores(std::string &text) {
+    std::uint64_t counter = text.length();
+    std::uint64_t trailing_underscores = 0;
 
     for (int64_t i = text.length() - 1; i >= 0; i--) {
         if (text[i] != '_') {
@@ -28,7 +28,7 @@ static uint64_t countTrailingUnderscores(std::string &text) {
 }
 
 void applyNullCipher(CipherExtras cipherType, std::string &text) {
-    uint64_t nullFactor = 0;
+    std::uint64_t nullFactor = 0;
 
     switch (cipherType) {
         case CipherExtras::EVERY_OTHER: nullFactor = 2;
@@ -49,7 +49,7 @@ void applyNullCipher(CipherExtras cipherType, std::string &text) {
         }
     }
 
-    uint64_t extra = text.length() % nullFactor != 0 ? nullFactor - (text.length() % nullFactor) : 0;
+    std::uint64_t extra = text.length() % nullFactor != 0 ? nullFactor - (text.length() % nullFactor) : 0;
 
     auto padded = std::string((text.length() * nullFactor) + extra, '_');
 
@@ -72,7 +72,7 @@ void applyNullCipher(CipherExtras cipherType, std::string &text) {
 }
 
 void removeNullCipher(CipherExtras cipherType, std::string &text) {
-    uint64_t nullFactor = 0;
+    std::uint64_t nullFactor = 0;
 
     switch (cipherType) {
         case CipherExtras::EVERY_OTHER: nullFactor = 2;
@@ -96,9 +96,9 @@ void removeNullCipher(CipherExtras cipherType, std::string &text) {
     auto decoded_text = std::string(text.length() / nullFactor, '_');
 
 
-    uint64_t counter = 0;
+    std::uint64_t counter = 0;
 
-    for (uint64_t i = 0; i < text.length(); i += nullFactor) {
+    for (std::uint64_t i = 0; i < text.length(); i += nullFactor) {
         decoded_text[counter++] = text[i];
     }
     emitMessage(DEBUG, std::format("removeNullCipher(): Left with {} of size {} original was {} of size {}",
@@ -109,7 +109,7 @@ void removeNullCipher(CipherExtras cipherType, std::string &text) {
 }
 
 void applyRowTransposition(CipherExtras cipherType, std::string &text,
-                           std::optional<std::vector<uint8_t> &> transposition_key) {
+                           std::optional<std::vector<std::uint8_t> &> transposition_key) {
     bool need_key = cipherType == CipherExtras::CUSTOM_ROW_TRANSPOSITION;
 
     if (need_key && !transposition_key.has_value()) {
@@ -117,11 +117,11 @@ void applyRowTransposition(CipherExtras cipherType, std::string &text,
         exit(EXIT_CODES::CIPHER_INVALID);
     }
 
-    uint64_t row_width = cipherType == CipherExtras::CUSTOM_ROW_TRANSPOSITION
+    std::uint64_t row_width = cipherType == CipherExtras::CUSTOM_ROW_TRANSPOSITION
                              ? transposition_key.value().size()
                              : DEFAULT_ROW_WIDTH;
 
-    uint64_t padding_needed = text.length() % row_width != 0 ? row_width - (text.length() % row_width) : 0;
+    std::uint64_t padding_needed = text.length() % row_width != 0 ? row_width - (text.length() % row_width) : 0;
 
     text.resize(text.length() + padding_needed, '_');
     auto transposed_text = std::string(text.length(), '_');
@@ -135,13 +135,13 @@ void applyRowTransposition(CipherExtras cipherType, std::string &text,
     std::cout << text << std::endl;
     std::cout << transposed_text << std::endl;
 
-    for (uint64_t i = 0; i < text.length(); i += row_width) {
+    for (std::uint64_t i = 0; i < text.length(); i += row_width) {
         if (cipherType == CipherExtras::CUSTOM_ROW_TRANSPOSITION) {
-            for (uint64_t j = 0; j < row_width; j++) {
+            for (std::uint64_t j = 0; j < row_width; j++) {
                 transposed_text[i + j] = text[i + transposition_key.value()[j] - 1];
             }
         } else if (cipherType == CipherExtras::REVERSE_ROW_TRANSPOSITION) {
-            for (uint64_t j = 0; j < row_width; j++) {
+            for (std::uint64_t j = 0; j < row_width; j++) {
                 transposed_text[i + j] = text[i + (DEFAULT_ROW_WIDTH - 1 - j)];
             }
         } else if (cipherType == CipherExtras::ZIGZAG_ROW_TRANSPOSITION) {
@@ -169,7 +169,7 @@ void applyRowTransposition(CipherExtras cipherType, std::string &text,
 }
 
 void undoRowTransposition(CipherExtras cipherType, std::string &text,
-                          std::optional<std::vector<uint8_t> &> transposition_key) {
+                          std::optional<std::vector<std::uint8_t> &> transposition_key) {
     bool need_key = cipherType == CipherExtras::CUSTOM_ROW_TRANSPOSITION;
 
     if (need_key && !transposition_key.has_value()) {
@@ -177,11 +177,11 @@ void undoRowTransposition(CipherExtras cipherType, std::string &text,
         exit(EXIT_CODES::CIPHER_INVALID);
     }
 
-    uint64_t row_width = cipherType == CipherExtras::CUSTOM_ROW_TRANSPOSITION
+    std::uint64_t row_width = cipherType == CipherExtras::CUSTOM_ROW_TRANSPOSITION
                              ? transposition_key.value().size()
                              : DEFAULT_ROW_WIDTH;
 
-    uint64_t old_size = text.length() - text.length() % row_width;
+    std::uint64_t old_size = text.length() - text.length() % row_width;
     text.resize(old_size, '_');
     auto untransposed_text = std::string(old_size, '_');
 
@@ -190,13 +190,13 @@ void undoRowTransposition(CipherExtras cipherType, std::string &text,
         std::cout << "TEXT LENGTH " << untransposed_text.length() << " AND ROW WIDTH " << row_width <<
                 " REMAINDER IS " << untransposed_text.length() % row_width << std::endl;
     }
-    for (uint64_t i = 0; i < text.length(); i += row_width) {
+    for (std::uint64_t i = 0; i < text.length(); i += row_width) {
         if (cipherType == CipherExtras::CUSTOM_ROW_TRANSPOSITION) {
-            for (uint64_t j = 0; j < row_width; j++) {
+            for (std::uint64_t j = 0; j < row_width; j++) {
                 untransposed_text[i + transposition_key.value()[j] - 1] = text[i + j];
             }
         } else if (cipherType == CipherExtras::REVERSE_ROW_TRANSPOSITION) {
-            for (uint64_t j = 0; j < row_width; j++) {
+            for (std::uint64_t j = 0; j < row_width; j++) {
                 untransposed_text[i + (DEFAULT_ROW_WIDTH - j - 1)] = text[i + j];
             }
         } else if (cipherType == CipherExtras::ZIGZAG_ROW_TRANSPOSITION) {
@@ -228,7 +228,7 @@ void undoRowTransposition(CipherExtras cipherType, std::string &text,
 }
 
 void applyColumnTransposition(CipherExtras cipherType, std::string &text,
-                              std::optional<std::vector<uint8_t> &> transposition_key) {
+                              std::optional<std::vector<std::uint8_t> &> transposition_key) {
     bool need_key = cipherType == CipherExtras::CUSTOM_COLUMNAR_TRANSPOSITION;
 
     if (need_key && !transposition_key.has_value()) {
@@ -236,11 +236,11 @@ void applyColumnTransposition(CipherExtras cipherType, std::string &text,
         exit(EXIT_CODES::CIPHER_INVALID);
     }
 
-    uint64_t column_width = cipherType == CipherExtras::CUSTOM_COLUMNAR_TRANSPOSITION
+    std::uint64_t column_width = cipherType == CipherExtras::CUSTOM_COLUMNAR_TRANSPOSITION
                                 ? transposition_key.value().size()
                                 : DEFAULT_COLUMN_WIDTH;
 
-    uint64_t padding_needed = text.length() % column_width != 0 ? column_width - (text.length() % column_width) : 0;
+    std::uint64_t padding_needed = text.length() % column_width != 0 ? column_width - (text.length() % column_width) : 0;
 
     text.resize(text.length() + padding_needed, '_');
 
@@ -252,16 +252,16 @@ void applyColumnTransposition(CipherExtras cipherType, std::string &text,
                     text,
                     transposed_text, text.length(), transposed_text.length()));
 
-    uint64_t row_height = text.length() / column_width;
+    std::uint64_t row_height = text.length() / column_width;
 
-    for (uint64_t i = 0; i < column_width; i++) {
+    for (std::uint64_t i = 0; i < column_width; i++) {
     }
 
     if (cipherType == CipherExtras::CUSTOM_COLUMNAR_TRANSPOSITION) {
-        uint64_t read_index = 0;
-        for (uint64_t i = 0; i < column_width; i++) {
-            uint64_t column = transposition_key.value()[i];
-            for (uint64_t j = 0; j < row_height; j++) {
+        std::uint64_t read_index = 0;
+        for (std::uint64_t i = 0; i < column_width; i++) {
+            std::uint64_t column = transposition_key.value()[i];
+            for (std::uint64_t j = 0; j < row_height; j++) {
                 transposed_text[read_index++] = text[(j * column_width) + (column - 1)];
             }
         }
@@ -280,7 +280,7 @@ void applyColumnTransposition(CipherExtras cipherType, std::string &text,
 }
 
 void undoColumnTransposition(CipherExtras cipherType, std::string &text,
-                             std::optional<std::vector<uint8_t> &> transposition_key) {
+                             std::optional<std::vector<std::uint8_t> &> transposition_key) {
     bool need_key = cipherType == CipherExtras::CUSTOM_COLUMNAR_TRANSPOSITION;
 
     if (need_key && !transposition_key.has_value()) {
@@ -288,12 +288,12 @@ void undoColumnTransposition(CipherExtras cipherType, std::string &text,
         exit(EXIT_CODES::CIPHER_INVALID);
     }
 
-    uint64_t column_width = cipherType == CipherExtras::CUSTOM_COLUMNAR_TRANSPOSITION
+    std::uint64_t column_width = cipherType == CipherExtras::CUSTOM_COLUMNAR_TRANSPOSITION
                                 ? transposition_key.value().size()
                                 : DEFAULT_COLUMN_WIDTH;
 
 
-    const uint64_t old_size = text.length() - text.length() % column_width;
+    const std::uint64_t old_size = text.length() - text.length() % column_width;
 
     text.resize(old_size, '_');
     auto untransposed_text = std::string(old_size, '_');
@@ -309,13 +309,13 @@ void undoColumnTransposition(CipherExtras cipherType, std::string &text,
                 " REMAINDER IS " << untransposed_text.length() % column_width << std::endl;
     }
 
-    uint64_t row_height = text.length() / column_width;
+    std::uint64_t row_height = text.length() / column_width;
 
     if (cipherType == CipherExtras::CUSTOM_COLUMNAR_TRANSPOSITION) {
-        uint64_t read_index = 0;
-        for (uint64_t i = 0; i < column_width; i++) {
-            uint64_t column = transposition_key.value()[i];
-            for (uint64_t j = 0; j < row_height; j++) {
+        std::uint64_t read_index = 0;
+        for (std::uint64_t i = 0; i < column_width; i++) {
+            std::uint64_t column = transposition_key.value()[i];
+            for (std::uint64_t j = 0; j < row_height; j++) {
                 untransposed_text[(j * column_width) + (column - 1)] = text[read_index++];
             }
         }

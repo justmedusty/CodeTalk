@@ -22,6 +22,7 @@ add_library(CodeTalkCore
         cli/CLIArgParsing.cpp
         cli/CLIArgParsing.h
         ciphers/Vigenere.h
+        ciphers/OutputConversion.h
 )
 
 add_executable(CodeTalk main.cpp
