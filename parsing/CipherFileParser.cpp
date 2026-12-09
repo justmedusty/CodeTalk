@@ -10,6 +10,7 @@
 #include "../ciphers/Caesar.h"
 #include "../ciphers/SimpleSubsitution.h"
 #include "../ciphers/OneTimePad.h"
+#include "../ciphers/Vigenere.h"
 
 
 Cipher *Parser::parseCipherType(std::string line) {
@@ -23,6 +24,10 @@ Cipher *Parser::parseCipherType(std::string line) {
 
     if (line == ONE_TIME_PAD_STRING) {
         return new OneTimePadCipher();
+    }
+
+    if (line == VIGENERE_STRING) {
+        return new VigenereCipher();
     }
 
     //add more as they are implemented

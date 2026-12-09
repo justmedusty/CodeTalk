@@ -46,7 +46,8 @@ static inline std::vector<std::string> convertEncryptedStringToNumericValue(cons
 static inline std::vector<std::string> convertEncryptedStringToPhoneticValue(const std::string &encryptedString) {
     std::vector<std::string> result;
     for (auto &c: encryptedString) {
-        //todo
+        uint64_t index = Cipher::getCharacterPosition(&c);
+        result.push_back(PHONETIC_MAP.at(index));
     }
     return std::move(result);
 }

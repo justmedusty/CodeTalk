@@ -112,6 +112,46 @@ BOOST_AUTO_TEST_CASE(test_simple_sub_cipher) {
     BOOST_ASSERT(output == input);
 }
 
+BOOST_AUTO_TEST_CASE(test_vigenere_cipher) {
+    Parser parser{"../examples/VigenereCipher1"};
+    parser.parse();
+
+    std::vector<std::unique_ptr<Cipher> > ciphers;
+
+    parser.extractCiphers(ciphers);
+
+    std::string input = "Hello this is tweety bird actual I am located at grid 15_2 do you copy";
+
+    auto cipher = ciphers[0].get();
+    std::string output = cipher->encrypt(input);
+
+    BOOST_ASSERT(output != input);
+    std::cout << "test_vigenere_cipher: output is : " << output << std::endl;
+    output = cipher->decrypt(output);
+    std::cout << "test_vigenere_cipher: decryption output is : " << output << std::endl;
+    BOOST_ASSERT(output == input);
+}
+
+
+BOOST_AUTO_TEST_CASE(test_vigenere_cipher2) {
+    Parser parser{"../examples/VigenereCipher2"};
+    parser.parse();
+
+    std::vector<std::unique_ptr<Cipher> > ciphers;
+
+    parser.extractCiphers(ciphers);
+
+    std::string input = "Hello this is tweety bird actual I am located at grid 15_2 do you copy";
+
+    auto cipher = ciphers[0].get();
+    std::string output = cipher->encrypt(input);
+
+    BOOST_ASSERT(output != input);
+    std::cout << "test_vigenere_cipher: output is : " << output << std::endl;
+    output = cipher->decrypt(output);
+    std::cout << "test_vigenere_cipher: decryption output is : " << output << std::endl;
+    BOOST_ASSERT(output == input);
+}
 BOOST_AUTO_TEST_CASE(test_simple_sub_cipher2) {
     Parser parser{"../examples/SimpleSubstitution2"};
     parser.parse();

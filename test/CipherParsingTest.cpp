@@ -95,6 +95,25 @@ BOOST_AUTO_TEST_CASE(simple_sub_test) {
 
 }
 
+BOOST_AUTO_TEST_CASE(vigenere_test) {
+
+    Parser parser {"../examples/VigenereCipher1"};
+    parser.parse();
+
+    std::vector<std::unique_ptr<Cipher>> ciphers;
+
+    parser.extractCiphers(ciphers);
+
+    BOOST_ASSERT(ciphers[0].get()->getCipherType() == CipherType::VIGENERE);
+    BOOST_ASSERT(ciphers[0].get()->getKey().cipherType == CipherType::VIGENERE);
+    BOOST_ASSERT(ciphers[0].get()->getKey().key_material.has_value());
+    BOOST_ASSERT(ciphers[0].get()->getExtras() == CipherExtras::CUSTOM_COLUMNAR_TRANSPOSITION);
+    BOOST_ASSERT(ciphers[0].get()->getKey().transposition_order.has_value());
+    BOOST_ASSERT(ciphers[0].get()->getKey().transposition_order.value()[0] = 2);
+    BOOST_ASSERT(ciphers[0].get()->getKey().transposition_order.value()[1] = 3);
+    BOOST_ASSERT(ciphers[0].get()->getKey().transposition_order.value()[2] = 1);
+}
+
 BOOST_AUTO_TEST_CASE(multi_cipher_test) {
     Parser parser {"../examples/StackedCipher1"};
     parser.parse();

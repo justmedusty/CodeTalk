@@ -29,3 +29,5 @@ Examples of such:
 Doing such will make it much, much harder for anybody to analyze and crack your message, and will remove a lot of traditional patterns that will appear in messages
 such as common vowels and whatnot. It will also make your transmissions much shorter which also adds its own security and ease of use. Avoiding repeating characters
 will massively improve the security of your encrypted analog communication.
+
+Be aware sending messages like this can be slow. An easy way to get around this would be to come up with your own Q codebook, and encrypt those. For a long message with a lot of information this will be slow to get across.

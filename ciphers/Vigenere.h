@@ -7,6 +7,9 @@
 #include "Cipher.h"
 #include "CipherExtras.h"
 
+/*
+ * Vigenere and OTP will function almost identically except the keys are stored in different format and vigenere will accept wrapping around, one time pad will not
+ */
 class VigenereCipher : public Cipher {
 public:
     VigenereCipher() {
@@ -116,6 +119,22 @@ public:
     }
 
     void parseKey(std::string &key) override {
+        /*
+         * It should be in this format "YOURSTRINGKEYORPASSWORDASLONGASYOUWANTITTOBE"
+         */
+        std::string shift_key = key.substr(key.find_first_not_of('"'), key.find_last_not_of('"'));
+        std::vector<uint8_t> key_numeric_values;
+
+        for (auto &c: shift_key) {
+            if (!CHARACTER_MAP.contains(c)) {
+                emitMessage(FATAL, std::format("VigenereCipher::parseKey(): Invalid character {}", c));
+                exit(EXIT_CODES::INVALID_CHARACTERS_FOUND);
+            }
+
+            key_numeric_values.push_back(Cipher::getCharacterPosition(&c));
+        }
+
+        this->key.key_material = std::move(key_numeric_values);
     }
 };
 
