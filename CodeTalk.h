@@ -47,6 +47,7 @@ enum EXIT_CODES {
     EXPRESSION_INVALID,
     KEY_INVALID,
     INVALID_CHARACTERS_FOUND,
+    INVALID_PARAMETER
     // add more as needed
 };
 

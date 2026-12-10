@@ -30,14 +30,15 @@ add_library(CodeTalkCore
 add_executable(CodeTalk main.cpp
 )
 
-add_executable(CodeTalkCipherTest
+add_executable(CodeTalkTestSuite
         test/CipherParsingTest.cpp
-        test/CipherTest.cpp)
+        test/CipherTest.cpp
+        test/GenerationHelperFunctionsTest.cpp)
 
-target_link_libraries(CodeTalkCipherTest PRIVATE
+target_link_libraries(CodeTalkTestSuite PRIVATE
         CodeTalkCore
         Boost::unit_test_framework)
 
 target_link_libraries(CodeTalk PRIVATE CodeTalkCore)
 
-add_test(CodeTalkCipherTest, CipherTest)
+add_test(CodeTalkTestSuite, CipherTest)

@@ -4,6 +4,7 @@
 
 #include "CipherExtras.h"
 
+#include <random>
 #include <string>
 #include "../CodeTalk.h"
 
@@ -53,12 +54,17 @@ void applyNullCipher(CipherExtras cipherType, std::string &text) {
 
     auto padded = std::string((text.length() * nullFactor) + extra, '_');
 
+    std::random_device rd;
+    std::mt19937 mt(rd());
+    std::uniform_int_distribution<size_t> dist(0, CHARACTER_MAP_LENGTH);
+
+
     for (int i = 0; i < padded.size(); i++) {
         if (i % nullFactor == 0) {
             continue;
         }
 
-        padded[i] = CHARACTER_MAP[std::rand() % CHARACTER_MAP_LENGTH];
+        padded[i] = CHARACTER_MAP[dist(mt) % CHARACTER_MAP_LENGTH];
     }
 
     for (int i = 0; i < text.length(); i++) {
@@ -118,8 +124,8 @@ void applyRowTransposition(CipherExtras cipherType, std::string &text,
     }
 
     std::uint64_t row_width = cipherType == CipherExtras::CUSTOM_ROW_TRANSPOSITION
-                             ? transposition_key.value().size()
-                             : DEFAULT_ROW_WIDTH;
+                                  ? transposition_key.value().size()
+                                  : DEFAULT_ROW_WIDTH;
 
     std::uint64_t padding_needed = text.length() % row_width != 0 ? row_width - (text.length() % row_width) : 0;
 
@@ -178,8 +184,8 @@ void undoRowTransposition(CipherExtras cipherType, std::string &text,
     }
 
     std::uint64_t row_width = cipherType == CipherExtras::CUSTOM_ROW_TRANSPOSITION
-                             ? transposition_key.value().size()
-                             : DEFAULT_ROW_WIDTH;
+                                  ? transposition_key.value().size()
+                                  : DEFAULT_ROW_WIDTH;
 
     std::uint64_t old_size = text.length() - text.length() % row_width;
     text.resize(old_size, '_');
@@ -237,10 +243,12 @@ void applyColumnTransposition(CipherExtras cipherType, std::string &text,
     }
 
     std::uint64_t column_width = cipherType == CipherExtras::CUSTOM_COLUMNAR_TRANSPOSITION
-                                ? transposition_key.value().size()
-                                : DEFAULT_COLUMN_WIDTH;
+                                     ? transposition_key.value().size()
+                                     : DEFAULT_COLUMN_WIDTH;
 
-    std::uint64_t padding_needed = text.length() % column_width != 0 ? column_width - (text.length() % column_width) : 0;
+    std::uint64_t padding_needed = text.length() % column_width != 0
+                                       ? column_width - (text.length() % column_width)
+                                       : 0;
 
     text.resize(text.length() + padding_needed, '_');
 
@@ -289,8 +297,8 @@ void undoColumnTransposition(CipherExtras cipherType, std::string &text,
     }
 
     std::uint64_t column_width = cipherType == CipherExtras::CUSTOM_COLUMNAR_TRANSPOSITION
-                                ? transposition_key.value().size()
-                                : DEFAULT_COLUMN_WIDTH;
+                                     ? transposition_key.value().size()
+                                     : DEFAULT_COLUMN_WIDTH;
 
 
     const std::uint64_t old_size = text.length() - text.length() % column_width;
@@ -299,9 +307,9 @@ void undoColumnTransposition(CipherExtras cipherType, std::string &text,
     auto untransposed_text = std::string(old_size, '_');
 
     emitMessage(DEBUG, std::format(
-            "undoColumnTransposition: text {} at entry, and transposed text {} , text length {} transposed text length {}",
-            text,
-            untransposed_text, text.length(), untransposed_text.length()));
+                    "undoColumnTransposition: text {} at entry, and transposed text {} , text length {} transposed text length {}",
+                    text,
+                    untransposed_text, text.length(), untransposed_text.length()));
 
     if (untransposed_text.length() % column_width != 0) {
         emitMessage(FATAL, "WEE WOO WEE WOO");
@@ -325,9 +333,9 @@ void undoColumnTransposition(CipherExtras cipherType, std::string &text,
     }
 
     emitMessage(DEBUG, std::format(
-                "undoColumnTransposition: text {} at exit, and transposed text {} , text length {} transposed text length {}",
-                text,
-                untransposed_text, text.length(), untransposed_text.length()));
+                    "undoColumnTransposition: text {} at exit, and transposed text {} , text length {} transposed text length {}",
+                    text,
+                    untransposed_text, text.length(), untransposed_text.length()));
 
     if (countTrailingUnderscores(untransposed_text) > 1) {
         trimTrailingUnderscores(untransposed_text);
