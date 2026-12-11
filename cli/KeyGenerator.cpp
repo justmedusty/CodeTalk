@@ -74,7 +74,7 @@ std::vector<std::uint8_t> KeyGenerator::generateRawValueVector(std::uint64_t len
     std::random_device rd;
     std::mt19937 mt(rd());
     //we generally do not want 0 values because that leaves you with the same character. SO the range is 1 to length
-    std::uniform_int_distribution<size_t> dist(1, CHARACTER_MAP_LENGTH);
+    std::uniform_int_distribution<size_t> dist(1, CHARACTER_MAP_LENGTH - 1);
     std::vector<std::uint8_t> vector{};
 
     for (std::uint64_t i = 0; i < length; i++) {

@@ -60,6 +60,7 @@ BOOST_AUTO_TEST_CASE(test_vigenere_keygen) {
     for (const auto &c: key) {
         if (Cipher::getCharacterPosition(&c) == RETURN_CODES::NOT_FOUND) {
             isValid = false;
+            std::cout << "GENERATED VIGENERE KEY : " << c << std::endl;
         }
     }
 
@@ -69,12 +70,38 @@ BOOST_AUTO_TEST_CASE(test_vigenere_keygen) {
     BOOST_ASSERT(isValid);
 }
 
-BOOST_AUTO_TEST_CASE(test_otp_keygen2) {
+BOOST_AUTO_TEST_CASE(test_otp_keygen) {
     KeyGenerator keygen{KeyGenerator::ONE_TIME_PAD_KEY};
-
 
     auto key = keygen.generateKey(500);
 
     std::cout << "GENERATED OTP KEY : " << key << std::endl;
     BOOST_ASSERT(key.length() > 500); //500 is the length of shift values but the actual number of chars will be much greater
+}
+
+BOOST_AUTO_TEST_CASE(test_otp_keygen2) {
+    KeyGenerator keygen{KeyGenerator::ONE_TIME_PAD_KEY};
+
+    auto key = keygen.generateKey(50);
+
+    std::cout << "GENERATED OTP KEY : " << key << std::endl;
+    uint64_t seen = 0;
+    for (uint64_t i = 0; i < key.length(); i++) {
+        std::string key_value = key.substr(i,key.find('-',i ) - i);
+
+        const std::int32_t converted = std::stoi(key_value);
+
+        std::cout << "KEY CHUNK " << key_value << ": " << converted << std::endl;
+        BOOST_ASSERT(converted > 0);
+        BOOST_ASSERT((converted < CHARACTER_MAP_LENGTH));
+
+        seen++;
+
+        i = key.find('-',i);
+
+        if (seen == 50) {
+            break;
+        }
+    }
+
 }
