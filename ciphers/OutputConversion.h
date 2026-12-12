@@ -7,6 +7,13 @@
 #include <string>
 #include "Cipher.h"
 
+
+enum OutputFormat {
+    DEFAULT, // "aB_!fH6J? Gyl" ...
+    PHONETIC, // "ZERO" "BIG GOLF" "SMALL WHISKEY" "UNDERSCORE" ...
+    NUMERIC // Just number values for the index into char map ie "11 46 5 61" ...
+};
+
 //"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz !?_"
 
 static inline std::vector<std::string> PHONETIC_MAP = {

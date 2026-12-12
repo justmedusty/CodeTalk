@@ -12,6 +12,7 @@ add_library(CodeTalkCore
         ciphers/CipherExtras.cpp
         cli/CLIArgParsing.cpp
         cli/KeyGenerator.cpp
+        cli/CodeTalkOperation.cpp
 )
 
 add_executable(CodeTalk
