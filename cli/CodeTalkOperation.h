@@ -8,18 +8,21 @@
 #include "../ciphers/OutputConversion.h"
 
 class CodeTalkOperation {
-
-    CodeTalkOperation(const Operation operation, const OutputFormat format, std::unique_ptr<Cipher> cipherList) {
+public:
+    CodeTalkOperation(const Operation operation, const OutputFormat::Format format, std::unique_ptr<Cipher> cipherList,
+                      std::string &input) {
         this->operation = operation;
         this->outputFormat = format;
         this->ciphers = std::move(cipherList);
+        this->input = std::move(input);
     }
 
     void performOperation();
 
 private:
     std::unique_ptr<Cipher> ciphers;
-    OutputFormat outputFormat;
+    std::string input;
+    OutputFormat::Format outputFormat;
     Operation operation;
 };
 #endif //CODETALK_CODETALKOPERATION_H

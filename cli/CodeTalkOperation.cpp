@@ -3,7 +3,18 @@
 //
 
 #include "CodeTalkOperation.h"
+#include "CommandLineTools.h"
 
 void CodeTalkOperation::performOperation() {
-    //TODO 
+    switch (this->operation) {
+        case ENCRYPT:
+
+            break;
+        case DECRYPT:
+            break;
+        case GENERATE_KEY:
+            break;
+        default:
+            break;
+    }
 }

@@ -4,6 +4,7 @@
 
 #ifndef CODETALK_CLIARGPARSING_H
 #define CODETALK_CLIARGPARSING_H
+#include "CodeTalkOperation.h"
 #include "../ciphers/Cipher.h"
 #include "../ciphers/OutputConversion.h"
 #include "../parsing/CipherFileParser.h"
@@ -12,14 +13,14 @@
 
 class CLIArgParser {
     public:
-    CLIArgParser(int argc, char* argv[]);
+    explicit CLIArgParser(std::vector<std::string> arguments);
 
-    void parse();
+     CodeTalkOperation parse();
 
 private:
     std::unique_ptr<Parser> cipherFileParser;
     std::filesystem::path cipherFilePath;
-    OutputFormat format;
+    OutputFormat::Format format;
     std::optional<KeyGenerator> keyGenerator;
 
 };
