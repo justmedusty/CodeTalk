@@ -13,15 +13,21 @@
 
 class CLIArgParser {
     public:
-    explicit CLIArgParser(std::vector<std::string> arguments);
+    explicit CLIArgParser(std::vector<std::string> arguments) {
+        this->arguments = std::move(arguments);
+        this->format = OutputFormat::NONE;
+        this->keyGenerator = std::optional<KeyGenerator>(std::nullopt);
+    };
 
      CodeTalkOperation parse();
 
 private:
+    std::vector<std::string> arguments;
     std::unique_ptr<Parser> cipherFileParser;
     std::filesystem::path cipherFilePath;
     OutputFormat::Format format;
     std::optional<KeyGenerator> keyGenerator;
+    std::optional<std::string> text;
 
 };
 #endif //CODETALK_CLIARGPARSING_H

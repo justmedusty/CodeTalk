@@ -14,9 +14,11 @@
  */
 class CipherKey {
 public:
-    CipherKey() = default;
+    CipherKey() {
+        this->type = CipherType::UNKNOWN;
+    };
 
-    CipherKey(const CipherType type) {
+    CipherKey(const CipherType type) : type(type) {
         this->cipherType = type;
     }
 
@@ -25,8 +27,10 @@ public:
     CipherType cipherType;
     std::optional<std::vector<std::uint8_t> > key_material;
     std::optional<std::string> substitution_key;
-    CipherExtras extras = NONE; // default is none
+    CipherExtras extras = NO_EXTRAS; // default is none
     std::optional<std::vector<std::uint8_t> > transposition_order; // only if using columnar transposition
+    CipherType type;
+
 private:
 };
 #endif //CODETALK_CIPHERKEY_H

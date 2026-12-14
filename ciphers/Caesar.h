@@ -23,7 +23,7 @@ public:
         }
 
         switch (this->getExtras()) {
-            case NONE:
+            case NO_EXTRAS:
                 break;
             case EVERY_OTHER:
             case EVERY_THIRD:
@@ -44,6 +44,7 @@ public:
             case RAIL_FENCE_TRANSPOSITION:
                 emitMessage(ERROR, "Rail fence transposition: not implemented!");
                 break;
+
         }
 
         std::uint32_t shift = this->key.key_material.value()[0];
@@ -87,7 +88,7 @@ public:
 
 
         switch (this->getExtras()) {
-            case NONE:
+            case NO_EXTRAS:
                 break;
             case EVERY_OTHER:
             case EVERY_THIRD:

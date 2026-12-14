@@ -8,7 +8,6 @@
 void CodeTalkOperation::performOperation() {
     switch (this->operation) {
         case ENCRYPT:
-
             break;
         case DECRYPT:
             break;

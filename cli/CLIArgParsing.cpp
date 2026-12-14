@@ -4,3 +4,94 @@
 
 #include "CLIArgParsing.h"
 
+static void checkDoubleOperation(Operation operation) {
+    if (operation != Operation::NONE) {
+        emitMessage(
+            WARNING,
+            "Multiple operations have been passed to CodeTalk, this is incorrect usage of the program. Use the help flag if you need assistance.");
+        exit(EXIT_CODES::INVALID_PARAMETER);
+    }
+}
+
+//Since we will be jumping the index we want to make sure that we are not jumping past a memory boundary
+static void checkIfLastArgument(const uint64_t argument, const uint64_t argumentLength, std::string &argumentString) {
+    if (argument == argumentLength - 1) {
+        emitMessage(ERROR, std::format("You must provide a value for the {} flag!", argumentString));
+        exit(EXIT_CODES::MISSING_PARAMETER);
+    }
+}
+
+static KeyGenerator::KeyType parseKeyGenerationType(std::string &argument) {
+    if (argument == KEY_TYPE_SIMPLE_SUB) {
+        return KeyGenerator::KeyType::SIMPLE_SUBSTITUTION_KEY;
+    }
+    if (argument == KEY_TYPE_ONE_TIME_PAD) {
+        return KeyGenerator::KeyType::ONE_TIME_PAD_KEY;
+    }
+    if (argument == KEY_TYPE_VIGENERE) {
+        return KeyGenerator::KeyType::VIGENERE_KEY;
+    }
+
+    emitMessage(ERROR, std::format(
+                    "You must provided a valid key type for key generation, {} is not valid. Try --help for informatuon.",
+                    argument));
+    exit(EXIT_CODES::INVALID_PARAMETER);
+}
+
+CodeTalkOperation CLIArgParser::parse() {
+    Operation operation = Operation::NONE;
+
+    for (uint64_t i = 0; i < arguments.size(); i++) {
+        std::string argument = arguments[i];
+
+        /* ******************************************
+         * Operations
+         * *****************************************/
+        if (IS_DECRYPT_OPERATION(argument)) {
+            checkDoubleOperation(operation);
+            operation = Operation::DECRYPT;
+            continue;
+        }
+
+        if (IS_ENCRYPT_OPERATION(argument)) {
+            checkDoubleOperation(operation);
+            operation = Operation::ENCRYPT;
+            continue;
+        }
+
+        if (IS_GENERATE_KEY(argument)) {
+            checkDoubleOperation(operation);
+            checkIfLastArgument(i, arguments.size(), argument);
+            operation = Operation::GENERATE_KEY;
+            this->keyGenerator = KeyGenerator(parseKeyGenerationType(arguments[i + 1]));
+            i++;
+            continue;
+        }
+
+        /* **************************************************
+         * Additional needed information on top of options
+         ***************************************************/
+        if (IS_CIPHER_FILE_PATH(argument)) {
+            checkIfLastArgument(i, arguments.size(), argument);
+            this->cipherFilePath = std::move(arguments[i + 1]);
+            i++;
+            continue;
+        }
+
+        if (IS_MESSAGE(argument)) {
+            checkIfLastArgument(i, arguments.size(), argument);
+            this->text = std::move(arguments[i + 1]);
+            i++;
+            continue;
+        }
+
+        /***************************************************
+         * Help or advice
+         **************************************************/
+
+        if (IS_HELP_OPTION(argument)) {
+            printHelp();
+            exit(EXIT_CODES::OK);
+        }
+    }
+}

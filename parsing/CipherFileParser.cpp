@@ -118,7 +118,7 @@ CipherExtras Parser::parseCipherExtras(std::string line) {
     }
 
     if (line == "NONE") {
-        return NONE;
+        return NO_EXTRAS;
     }
     std::cout << "HERE!" << std::endl;
     emitMessage(ERROR, std::format("Parser::parseCipherExtras: Unknown CipherExtras {}", line));

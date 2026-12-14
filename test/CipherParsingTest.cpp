@@ -72,7 +72,7 @@ BOOST_AUTO_TEST_CASE(one_time_pad_test) {
     BOOST_ASSERT(ciphers[0].get()->getKey().key_material.value()[8] == 21);
     BOOST_ASSERT(ciphers[0].get()->getKey().key_material.value()[9] == 11);
     BOOST_ASSERT(ciphers[0].get()->getKey().key_material.value()[10] == 15);
-    BOOST_ASSERT(ciphers[0].get()->getExtras() == CipherExtras::NONE);
+    BOOST_ASSERT(ciphers[0].get()->getExtras() == CipherExtras::NO_EXTRAS);
 
 }
 
@@ -153,7 +153,7 @@ BOOST_AUTO_TEST_CASE(multi_cipher_test) {
     BOOST_ASSERT(ciphers[3].get()->getCipherType() == CipherType::ONE_TIME_PAD);
     BOOST_ASSERT(ciphers[3].get()->getKey().cipherType == CipherType::ONE_TIME_PAD);
     BOOST_ASSERT(ciphers[3].get()->getKey().key_material.has_value());
-    BOOST_ASSERT(ciphers[3].get()->getExtras() == CipherExtras::NONE);
+    BOOST_ASSERT(ciphers[3].get()->getExtras() == CipherExtras::NO_EXTRAS);
     BOOST_ASSERT(!ciphers[3].get()->getKey().substitution_key.has_value());
 
 

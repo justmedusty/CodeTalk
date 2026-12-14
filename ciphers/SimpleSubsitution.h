@@ -17,7 +17,7 @@ public:
 
     std::string encrypt(std::string plaintext) override {
         switch (this->getExtras()) {
-            case NONE:
+            case NO_EXTRAS:
                 break;
             case EVERY_OTHER:
             case EVERY_THIRD:
@@ -60,7 +60,7 @@ public:
         }
 
         switch (this->getExtras()) {
-            case NONE:
+            case NO_EXTRAS:
                 break;
             case EVERY_OTHER:
             case EVERY_THIRD:
