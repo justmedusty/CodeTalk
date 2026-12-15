@@ -18,7 +18,11 @@ enum MessageLevel {
 
 void emitMessage(MessageLevel level, const std::string &message);
 
+void getSecretMessage(std::string &secret);
+
 void printHelp();
+
+void giveAdvice();
 
 enum Operation {
     ENCRYPT,
@@ -63,7 +67,6 @@ enum Operation {
 
 #define ADVICE_ARG "--advice"
 #define IS_ADVICE(x) (x == ADVICE_ARG)
-
 
 
 #endif //CODETALK_HELP_H

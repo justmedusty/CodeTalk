@@ -7,6 +7,8 @@
 #include <iostream>
 #include <ostream>
 
+#include "../CodeTalk.h"
+
 MessageLevel applicationLogLevel = MessageLevel::DEBUG;
 
 void printHelp() {
@@ -20,6 +22,43 @@ void printHelp() {
             "Communication will take place by voice or morse code, so there are helper functions to convert your encrypted message to phonetic alphabet for easier transmission."
             << std::endl;
     //TODO finish this
+
+
+    exit(EXIT_CODES::OK);
+}
+
+static std::array<std::string_view, 25> adviceStrings = {
+    "It is important to be brief when communicating encrypted messages; longer transmissions make your location easier to track and attract more attention from scanners.",
+    "You should conceal your encrypted message within a layer of legitimate conversation if being listened to, such as \"Hey I have a groupon coupon code for you XYZ, let me know when you are ready to copy it is fairly long\" and then provide the encrypted message.",
+    "Avoid using the same frequency for every transmission. Establish a 'frequency hopping' schedule or a pre-arranged list of alternative channels to use if the primary is compromised.",
+    "Never use real names, callsigns, or identifiable locations over the air. Use pre-shared aliases or numeric identifiers that have no logical connection to the actual person or place.",
+    "Avoid transmitting at the exact same time every day. Predictable patterns allow adversaries to set up listening posts or triangulation equipment in anticipation of your signal.",
+    "Keep your voice monotone and calm. Emotional leakage (stress, fear, or excitement) can provide an eavesdropper with intelligence regarding the urgency or nature of the situation.",
+    "Use a 'Duress Word', a seemingly normal word integrated into a sentence that signals to the receiver that you are speaking under coercion and the information provided should not be trusted.",
+    "Minimize the use of power. Only use enough wattage to reach your target. Over-powering your signal increases your 'RF footprint' and makes it easier for distant stations to locate you.",
+    "Avoid reciting the encryption key or the method of encryption over the radio. The 'how' of your security should be established in person before the mission begins.",
+    "Implement a 'Read-Back' protocol for critical data. Have the receiver repeat the encrypted string back to you to ensure static or interference hasn't corrupted the message.",
+    "Be mindful of background noise. Sirens, specific machinery, or distinct ambient sounds can be used by analysts to pinpoint your physical location.",
+    "Use 'Shorthand' or 'Brevity Codes' for common phrases. Instead of saying 'I am moving to the secondary location,' use a single code word like 'Apple' to reduce airtime.",
+    "Avoid using common radio jargon like 'Over and Out' or '10-4' if you are trying to blend in. Use the natural language of the 'cover' conversation you are mimicking.",
+    "If you suspect you are being monitored, do not suddenly go silent. A sudden drop in traffic is a red flag. Continue low-priority 'chatter' while moving to a secure channel.",
+    "Ensure your antenna is not in a highly visible or predictable location. A prominent antenna is a physical marker that invites investigation and signal jamming.",
+    "Avoid mentioning the weather or local landmarks in your cover conversation, as these can be used to verify your general geographic region.",
+    "Use a 'Checksum' word. End your encrypted string with a word that doesn't belong; if the word is missing or wrong, the receiver knows the message was interrupted.",
+    "Limit the number of people who have access to the encryption keys. The more people who know the code, the higher the probability of a leak.",
+    "Avoid speaking too slowly. While clarity is important, excessive pausing increases the duration of the transmission and the window for triangulation.",
+    "Establish a 'Silence Window.' Agree on times where no one transmits, allowing you to listen for activity or interference on your assigned frequencies.",
+    "Use a 'Parrot' or relay station if the distance is too great. This allows the primary sender to use lower power, making them harder to detect than one high-power blast.",
+    "Never use the word 'encrypted,' 'code,' or 'secret' over the air. To an eavesdropper, these words are a beacon that tells them exactly what to focus on.",
+    "Maintain a transmission log. Reviewing your own patterns helps you identify if you have become predictable in your timing or choice of frequencies.",
+    "Avoid using the radio immediately after a significant event. Wait for a randomized interval to prevent adversaries from linking the event to the communication.",
+    "Have a 'Burn' plan. Know exactly when to abandon a frequency or a codebook entirely and switch to a backup system if you believe the current one is compromised."
+};
+
+void giveAdvice() {
+    const auto index = std::rand() % adviceStrings.size() - 1;
+    std::cout << adviceStrings[index] << std::endl;
+    exit(EXIT_CODES::OK);
 }
 
 static std::string level2string(MessageLevel level) {
@@ -39,4 +78,18 @@ void emitMessage(MessageLevel level, const std::string &message) {
     }
 
     std::cout << level2string(level) << ": " << message << std::endl;
+}
+
+void getSecretMessage(std::string &secret) {
+    std::string message;
+
+    std::cout << "Please enter the message you would like to encrypt:" <<
+            std::endl;
+
+    std::cin >> message;
+
+    secret = std::move(message);
+
+    std::cout << std::endl;
+    std::cout.flush();
 }

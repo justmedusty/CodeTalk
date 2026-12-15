@@ -23,7 +23,7 @@ class CLIArgParser {
 
 private:
     std::vector<std::string> arguments;
-    std::unique_ptr<Parser> cipherFileParser;
+    std::optional<Parser> cipherFileParser;
     std::filesystem::path cipherFilePath;
     OutputFormat::Format format;
     std::optional<KeyGenerator> keyGenerator;

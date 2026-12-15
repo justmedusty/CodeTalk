@@ -74,6 +74,10 @@ CodeTalkOperation CLIArgParser::parse() {
         if (IS_CIPHER_FILE_PATH(argument)) {
             checkIfLastArgument(i, arguments.size(), argument);
             this->cipherFilePath = std::move(arguments[i + 1]);
+
+            Parser parser{this->cipherFilePath};
+            parser.parse();
+            this->cipherFileParser = std::move(parser);
             i++;
             continue;
         }
@@ -91,7 +95,42 @@ CodeTalkOperation CLIArgParser::parse() {
 
         if (IS_HELP_OPTION(argument)) {
             printHelp();
-            exit(EXIT_CODES::OK);
+        }
+
+        if (IS_ADVICE(argument)) {
+            giveAdvice();
         }
     }
+
+    //Get the secret message without needing to add it to shell history
+    if (operation == Operation::ENCRYPT && (!this->text.has_value() || this->text.value().empty())) {
+        getSecretMessage(this->text.value());
+    }
+
+    if (operation == Operation::NONE) {
+        emitMessage(ERROR, "An operation is required.");
+        exit(EXIT_CODES::MISSING_PARAMETER);
+    }
+
+    std::vector<std::unique_ptr<Cipher> > ciphers;
+    bool ciphersPresent = false;
+
+    if (this->cipherFileParser.has_value()) {
+        this->cipherFileParser->extractCiphers(ciphers);
+        ciphersPresent = true;
+    }
+
+    if (this->keyGenerator.has_value()) {
+        //right now theres no length passed as an arg, that may change later but it also doesn't hurt to just give a long key even if you dont use all of it
+        std::cout << "Generated key: " << this->keyGenerator->generateKey(100) << std::endl;
+        exit(EXIT_CODES::OK);
+    }
+    /*
+        CodeTalkOperation codeTalkOperation{
+            operation,
+            format,
+            ciphersPresent ? std::optional<std::vector<std::unique_ptr<Cipher> > >(std::move(ciphers)) : std::nullopt,
+            this->text,
+        };
+        */
 }
