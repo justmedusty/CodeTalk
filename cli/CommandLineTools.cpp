@@ -22,7 +22,15 @@ void printHelp() {
     std::cout <<
             "Communication will take place by voice or morse code, so there are helper functions to convert your encrypted message to phonetic alphabet for easier transmission."
             << std::endl;
-    //TODO finish this
+
+    std::cout << std::endl << std::endl << std::endl << std::endl;
+
+    std::cout << "To specify a decrypt operation, utilize the " << DECRYPT_OPERATION_ARG << "(long) or " << DECRYPT_OPERATION_SHORT_ARG << "(short) flag." << std::endl;
+
+    std::cout << "To specify an encrypt operation, utilize the " << ENCRYPT_OPERATION_ARG << "(long) or " << ENCRYPT_OPERATION_SHORT_ARG << "(short) flag." << std::endl;
+
+    std::cout << "To specify the output format, utilize the " << OUTPUT_FORMAT_ARG << "(long) or " << OUTPUT_FORMAT_SHORT_ARG << "(short) flag." << std::endl;
+
 
 
     exit(EXIT_CODES::OK);
