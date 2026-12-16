@@ -6,10 +6,11 @@
 
 #include <iostream>
 #include <ostream>
+#include <random>
 
 #include "../CodeTalk.h"
 
-MessageLevel applicationLogLevel = MessageLevel::DEBUG;
+MessageLevel applicationLogLevel = MessageLevel::ERROR;
 
 void printHelp() {
     std::cout <<
@@ -27,7 +28,8 @@ void printHelp() {
     exit(EXIT_CODES::OK);
 }
 
-static std::array<std::string_view, 26> adviceStrings = {
+#define ARRAY_LENGTH 26
+static std::array<std::string_view, ARRAY_LENGTH> adviceStrings = {
     "It is important to be brief when communicating encrypted messages; longer transmissions make your location easier to track and attract more attention from scanners.",
     "You should conceal your encrypted message within a layer of legitimate conversation if being listened to, such as \"Hey I have a groupon coupon code for you XYZ, let me know when you are ready to copy it is fairly long\" and then provide the encrypted message.",
     "Avoid using the same frequency for every transmission. Establish a 'frequency hopping' schedule or a pre-arranged list of alternative channels to use if the primary is compromised.",
@@ -52,7 +54,7 @@ static std::array<std::string_view, 26> adviceStrings = {
     "Never use the word 'encrypted,' 'code,' or 'secret' over the air. To an eavesdropper, these words are a beacon that tells them exactly what to focus on.",
     "Maintain a transmission log. Reviewing your own patterns helps you identify if you have become predictable in your timing or choice of frequencies.",
     "Avoid using the radio immediately after a significant event. Wait for a randomized interval to prevent adversaries from linking the event to the communication.",
-    "Have a 'Burn' plan. Know exactly when to abandon a frequency or a codebook entirely and switch to a backup system if you believe the current one is compromised."
+    "Have a 'Burn' plan. Know exactly when to abandon a frequency or a codebook entirely and switch to a backup system if you believe the current one is compromised.",
     "If you are aware of other members of your teams locations even only in a general sense, consider using a directional/beam antenna to tailor your antennas main lobe to the task, minimizing your RF footprint in directions where it is not needed."
 };
 
@@ -62,7 +64,12 @@ void giveAdvice(bool all) {
             std::cout << str << std::endl;
         }
     } else {
-        const auto index = std::rand() % adviceStrings.size() - 1;
+        std::random_device rd;
+        std::mt19937 mt(rd());
+        //we generally do not want 0 values because that leaves you with the same character. SO the range is 1 to length
+        std::uniform_int_distribution<size_t> dist(0, ARRAY_LENGTH - 1);
+        uint64_t index = dist(mt);
+        emitMessage(DEBUG, std::format("The array index is {}", index));
         std::cout << adviceStrings[index] << std::endl;
     }
 

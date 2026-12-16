@@ -6,7 +6,6 @@
 #define CODETALK_HELP_H
 #include <string>
 
-
 enum MessageLevel {
     DEBUG,
     INFO,
@@ -15,7 +14,7 @@ enum MessageLevel {
     FATAL
 };
 
-
+extern MessageLevel applicationLogLevel;
 void emitMessage(MessageLevel level, const std::string &message);
 
 void getSecretMessage(std::string &secret);
@@ -41,7 +40,7 @@ enum Operation {
 #define ENCRYPT_OPERATION_SHORT_ARG "--e"
 #define IS_ENCRYPT_OPERATION(x) (x == ENCRYPT_OPERATION_ARG || x == ENCRYPT_OPERATION_SHORT_ARG)
 
-#define CIPHER_FILE_PATH_ARG "--cipherfile"
+#define CIPHER_FILE_PATH_ARG "--cipher-file"
 #define CIPHER_FILE_PATH_SHORT_ARG "--cf"
 #define IS_CIPHER_FILE_PATH(x) (x == CIPHER_FILE_PATH_ARG || x == CIPHER_FILE_PATH_SHORT_ARG)
 
@@ -53,7 +52,7 @@ enum Operation {
 #define MESSAGE_SHORT_ARG "--m"
 #define IS_MESSAGE(x) (x == MESSAGE_ARG || x == MESSAGE_SHORT_ARG)
 
-#define GENERATE_KEY_ARG "--genkey" // precedes key type
+#define GENERATE_KEY_ARG "--generate-key" // precedes key type
 #define GENERATE_KEY_SHORT_ARG "--gk"
 #define IS_GENERATE_KEY(x) (x == GENERATE_KEY_ARG || x == GENERATE_KEY_SHORT_ARG)
 
@@ -68,6 +67,19 @@ enum Operation {
 #define ADVICE_ARG "--advice"
 #define IS_ADVICE(x) (x == ADVICE_ARG)
 #define ADVICE_ARG_ALL "all"
+
+#define OUTPUT_LEVEL_ARG "--output-level"
+#define OUTPUT_LEVEL_SHORT_ARG "--ol"
+#define IS_OUTPUT_LEVEL(x) (x == OUTPUT_LEVEL_ARG || x == OUTPUT_LEVEL_SHORT_ARG)
+
+#define OUTPUT_LEVEL_DEBUG "debug"
+#define IS_OUTPUT_LEVEL_DEBUG(x) (x == OUTPUT_LEVEL_DEBUG)
+#define OUTPUT_LEVEL_WARN "warn"
+#define IS_OUTPUT_LEVEL_WARN(x) (x == OUTPUT_LEVEL_WARN)
+#define OUTPUT_LEVEL_ERROR "error"
+#define IS_OUTPUT_LEVEL_ERROR(x) (x == OUTPUT_LEVEL_ERROR)
+#define OUTPUT_LEVEL_FATAL "fatal"
+#define IS_OUTPUT_LEVEL_FATAL(x) (x == OUTPUT_LEVEL_FATAL)
 
 
 #endif //CODETALK_HELP_H

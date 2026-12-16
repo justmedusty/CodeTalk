@@ -127,7 +127,7 @@ CodeTalkOperation CLIArgParser::parse() {
 
     if (this->keyGenerator.has_value()) {
         //right now theres no length passed as an arg, that may change later but it also doesn't hurt to just give a long key even if you dont use all of it
-        std::cout << "Generated key: " << this->keyGenerator->generateKey(100) << std::endl;
+        std::cout << "Generated key: \"" << this->keyGenerator->generateKey(100) << "\"" << std::endl;
         exit(EXIT_CODES::OK);
     }
 
@@ -145,7 +145,8 @@ CodeTalkOperation CLIArgParser::parse() {
 
     if (!this->text.has_value()) {
         emitMessage(ERROR, "No ciphertext/plaintext specified.");
-        exit(EXIT_CODES::MISSING_PARAMETER);}
+        exit(EXIT_CODES::MISSING_PARAMETER);
+    }
 
     CodeTalkOperation codeTalkOperation{
         operation,
