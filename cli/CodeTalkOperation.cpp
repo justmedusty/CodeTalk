@@ -8,12 +8,20 @@
 void CodeTalkOperation::performOperation() {
     switch (this->operation) {
         case ENCRYPT:
-            break;
+            for (int64_t i = 0; i < this->ciphers.size(); i++) {
+                auto cipher = this->ciphers[i].get();
+                this->input = cipher->encrypt(this->input);
+            }
+            std::cout << this->input << std::endl;
+            exit(EXIT_CODES::OK);
         case DECRYPT:
-            break;
-        case GENERATE_KEY:
-            break;
+            for (int64_t i = ciphers.size() - 1; i >= 0; i--) {
+                auto cipher = this->ciphers[i].get();
+                this->input = cipher->decrypt(this->input);
+            }
+            std::cout << this->input << std::endl;
+            exit(EXIT_CODES::OK);
         default:
-            break;
+            exit(EXIT_CODES::OK);
     }
 }

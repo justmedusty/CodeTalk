@@ -21,6 +21,15 @@ static void checkIfLastArgument(const uint64_t argument, const uint64_t argument
     }
 }
 
+//Since we will be jumping the index we want to make sure that we are not jumping past a memory boundary
+static bool checkIfLastArgumentNoExit(const uint64_t argument, const uint64_t argumentLength,
+                                      std::string &argumentString) {
+    if (argument == argumentLength - 1) {
+        return true;
+    }
+    return false;
+}
+
 static KeyGenerator::KeyType parseKeyGenerationType(std::string &argument) {
     if (argument == KEY_TYPE_SIMPLE_SUB) {
         return KeyGenerator::KeyType::SIMPLE_SUBSTITUTION_KEY;
@@ -98,7 +107,10 @@ CodeTalkOperation CLIArgParser::parse() {
         }
 
         if (IS_ADVICE(argument)) {
-            giveAdvice();
+            if (!checkIfLastArgumentNoExit(i, arguments.size(), argument) && arguments[i + 1] == ADVICE_ARG_ALL) {
+                giveAdvice(true);
+            }
+            giveAdvice(false);
         }
     }
 
@@ -112,25 +124,35 @@ CodeTalkOperation CLIArgParser::parse() {
         exit(EXIT_CODES::MISSING_PARAMETER);
     }
 
-    std::vector<std::unique_ptr<Cipher> > ciphers;
-    bool ciphersPresent = false;
-
-    if (this->cipherFileParser.has_value()) {
-        this->cipherFileParser->extractCiphers(ciphers);
-        ciphersPresent = true;
-    }
 
     if (this->keyGenerator.has_value()) {
         //right now theres no length passed as an arg, that may change later but it also doesn't hurt to just give a long key even if you dont use all of it
         std::cout << "Generated key: " << this->keyGenerator->generateKey(100) << std::endl;
         exit(EXIT_CODES::OK);
     }
-    /*
-        CodeTalkOperation codeTalkOperation{
-            operation,
-            format,
-            ciphersPresent ? std::optional<std::vector<std::unique_ptr<Cipher> > >(std::move(ciphers)) : std::nullopt,
-            this->text,
-        };
-        */
+
+    if (!this->cipherFileParser.has_value()) {
+        emitMessage(ERROR, "No cipher file specified.");
+        exit(EXIT_CODES::MISSING_PARAMETER);
+    }
+    std::vector<std::unique_ptr<Cipher> > ciphers;
+    this->cipherFileParser->extractCiphers(ciphers);
+
+    if (ciphers.empty()) {
+        emitMessage(ERROR, "No cipher(s) specified.");
+        exit(EXIT_CODES::MISSING_PARAMETER);
+    }
+
+    if (!this->text.has_value()) {
+        emitMessage(ERROR, "No ciphertext/plaintext specified.");
+        exit(EXIT_CODES::MISSING_PARAMETER);}
+
+    CodeTalkOperation codeTalkOperation{
+        operation,
+        format,
+        std::move(ciphers),
+        (this->text.value()),
+    };
+
+    return codeTalkOperation;
 }

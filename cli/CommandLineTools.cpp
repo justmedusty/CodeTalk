@@ -27,7 +27,7 @@ void printHelp() {
     exit(EXIT_CODES::OK);
 }
 
-static std::array<std::string_view, 25> adviceStrings = {
+static std::array<std::string_view, 26> adviceStrings = {
     "It is important to be brief when communicating encrypted messages; longer transmissions make your location easier to track and attract more attention from scanners.",
     "You should conceal your encrypted message within a layer of legitimate conversation if being listened to, such as \"Hey I have a groupon coupon code for you XYZ, let me know when you are ready to copy it is fairly long\" and then provide the encrypted message.",
     "Avoid using the same frequency for every transmission. Establish a 'frequency hopping' schedule or a pre-arranged list of alternative channels to use if the primary is compromised.",
@@ -39,7 +39,7 @@ static std::array<std::string_view, 25> adviceStrings = {
     "Avoid reciting the encryption key or the method of encryption over the radio. The 'how' of your security should be established in person before the mission begins.",
     "Implement a 'Read-Back' protocol for critical data. Have the receiver repeat the encrypted string back to you to ensure static or interference hasn't corrupted the message.",
     "Be mindful of background noise. Sirens, specific machinery, or distinct ambient sounds can be used by analysts to pinpoint your physical location.",
-    "Use 'Shorthand' or 'Brevity Codes' for common phrases. Instead of saying 'I am moving to the secondary location,' use a single code word like 'Apple' to reduce airtime.",
+    "Use 'Shorthand' or 'Brevity Codes' for common phrases. Instead of saying 'I am moving to the secondary location,' use a single code word like 'Apple' to reduce airtime. For best cover, use common phrases or words that do not sound out of place.",
     "Avoid using common radio jargon like 'Over and Out' or '10-4' if you are trying to blend in. Use the natural language of the 'cover' conversation you are mimicking.",
     "If you suspect you are being monitored, do not suddenly go silent. A sudden drop in traffic is a red flag. Continue low-priority 'chatter' while moving to a secure channel.",
     "Ensure your antenna is not in a highly visible or predictable location. A prominent antenna is a physical marker that invites investigation and signal jamming.",
@@ -53,11 +53,19 @@ static std::array<std::string_view, 25> adviceStrings = {
     "Maintain a transmission log. Reviewing your own patterns helps you identify if you have become predictable in your timing or choice of frequencies.",
     "Avoid using the radio immediately after a significant event. Wait for a randomized interval to prevent adversaries from linking the event to the communication.",
     "Have a 'Burn' plan. Know exactly when to abandon a frequency or a codebook entirely and switch to a backup system if you believe the current one is compromised."
+    "If you are aware of other members of your teams locations even only in a general sense, consider using a directional/beam antenna to tailor your antennas main lobe to the task, minimizing your RF footprint in directions where it is not needed."
 };
 
-void giveAdvice() {
-    const auto index = std::rand() % adviceStrings.size() - 1;
-    std::cout << adviceStrings[index] << std::endl;
+void giveAdvice(bool all) {
+    if (all) {
+        for (const auto &str: adviceStrings) {
+            std::cout << str << std::endl;
+        }
+    } else {
+        const auto index = std::rand() % adviceStrings.size() - 1;
+        std::cout << adviceStrings[index] << std::endl;
+    }
+
     exit(EXIT_CODES::OK);
 }
 

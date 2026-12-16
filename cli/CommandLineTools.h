@@ -22,7 +22,7 @@ void getSecretMessage(std::string &secret);
 
 void printHelp();
 
-void giveAdvice();
+void giveAdvice(bool all);
 
 enum Operation {
     ENCRYPT,
@@ -67,6 +67,7 @@ enum Operation {
 
 #define ADVICE_ARG "--advice"
 #define IS_ADVICE(x) (x == ADVICE_ARG)
+#define ADVICE_ARG_ALL "all"
 
 
 #endif //CODETALK_HELP_H
