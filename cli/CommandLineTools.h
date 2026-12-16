@@ -15,6 +15,7 @@ enum MessageLevel {
 };
 
 extern MessageLevel applicationLogLevel;
+
 void emitMessage(MessageLevel level, const std::string &message);
 
 void getSecretMessage(std::string &secret);
@@ -83,6 +84,10 @@ enum Operation {
 #define OUTPUT_LEVEL_ARG "--output-level"
 #define OUTPUT_LEVEL_SHORT_ARG "--ol"
 #define IS_OUTPUT_LEVEL(x) (x == OUTPUT_LEVEL_ARG || x == OUTPUT_LEVEL_SHORT_ARG)
+
+#define DUMP_CHARACTER_MAP_ARG "--dump-character-map"
+#define DUMP_CHARACTER_MAP_SHORT_ARG "--dcm"
+#define IS_DUMP_CHARACTER_MAP(x) (x == DUMP_CHARACTER_MAP_ARG || x == DUMP_CHARACTER_MAP_SHORT_ARG)
 
 #define OUTPUT_LEVEL_DEBUG "debug"
 #define IS_OUTPUT_LEVEL_DEBUG(x) (x == OUTPUT_LEVEL_DEBUG)

@@ -112,6 +112,16 @@ CodeTalkOperation CLIArgParser::parse() {
             }
             giveAdvice(false);
         }
+
+
+        /***************************************************
+         * Other
+         **************************************************/
+
+        if (IS_DUMP_CHARACTER_MAP(argument)) {
+            std::cout << "The character map is :  \"" << CHARACTER_MAP_STRING << "\"" << std::endl;
+            exit(EXIT_CODES::OK);
+        }
     }
 
     //Get the secret message without needing to add it to shell history
