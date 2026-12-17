@@ -23,13 +23,60 @@ void printHelp() {
             "Communication will take place by voice or morse code, so there are helper functions to convert your encrypted message to phonetic alphabet for easier transmission."
             << std::endl;
 
-    std::cout << std::endl << std::endl << std::endl << std::endl;
+    std::cout << std::endl << std::endl;
 
-    std::cout << "To specify a decrypt operation, utilize the " << DECRYPT_OPERATION_ARG << "(long) or " << DECRYPT_OPERATION_SHORT_ARG << "(short) flag." << std::endl;
 
-    std::cout << "To specify an encrypt operation, utilize the " << ENCRYPT_OPERATION_ARG << "(long) or " << ENCRYPT_OPERATION_SHORT_ARG << "(short) flag." << std::endl;
+    std::cout << "To see this help menu, utilize the " << HELP_OPTIONS_ARG << " (long) or " << HELP_OPTIONS_SHORT_ARG <<
+            " (short)." << std::endl;
 
-    std::cout << "To specify the output format, utilize the " << OUTPUT_FORMAT_ARG << "(long) or " << OUTPUT_FORMAT_SHORT_ARG << "(short) flag." << std::endl;
+    std::cout << "To see OP-SEC advice, utilize the " << ADVICE_ARG <<
+            ". The default output is a random piece of advice, try " << ADVICE_ARG << " " << ADVICE_ARG_ALL <<
+            " to dump all advice." << std::endl;
+
+    std::cout << std::endl << std::endl;
+
+    std::cout << "To specify a key generation operation, utilize the " << GENERATE_KEY_ARG << " (long) or " <<
+            GENERATE_KEY_SHORT_ARG << " (short) flag." << std::endl;
+    std::cout << "Valid key generation options are: " << KEY_TYPE_SIMPLE_SUB << " ," << KEY_TYPE_ONE_TIME_PAD << " ," <<
+            KEY_TYPE_VIGENERE << "." << std::endl;
+
+        std::cout << "To dump the character map (mostly for creating your own simple sub ciphers or other ciphers so you know what are valid characters and what are not, utilize the " << DUMP_CHARACTER_MAP_ARG << " (long) or " << DUMP_CHARACTER_MAP_SHORT_ARG << " (short) flag." << std::endl;
+
+    std::cout << std::endl << std::endl;
+
+    std::cout << "To specify a decrypt operation, utilize the " << DECRYPT_OPERATION_ARG << " (long) or " <<
+            DECRYPT_OPERATION_SHORT_ARG << " (short) flag." << std::endl;
+
+    std::cout << "To specify an encrypt operation, utilize the " << ENCRYPT_OPERATION_ARG << " (long) or " <<
+            ENCRYPT_OPERATION_SHORT_ARG << " (short) flag." << std::endl;
+
+    std::cout << "To specify your cipher file, utilize the " << CIPHER_FILE_PATH_ARG << " (long) or " <<
+            CIPHER_FILE_PATH_SHORT_ARG << " (short) flag." << std::endl;
+
+    std::cout << "To specify the message to be encrypted or decrypted, utilize the " << MESSAGE_ARG << " (long) or " <<
+            MESSAGE_SHORT_ARG << " (short) flag." << std::endl;
+    std::cout <<
+            "You do not have to specify the message for encryption operations if you wish to keep your shell history clean. In which case do not pass this argument and you will be prompted by the program."
+            << std::endl;
+
+    std::cout << std::endl << std::endl;
+
+    std::cout << "To specify the output or input format, utilize the " << OUTPUT_FORMAT_ARG << " (long) or " <<
+            OUTPUT_FORMAT_SHORT_ARG << " (short) flag." << std::endl;
+
+    std::cout << "Valid format options are: " << OUTPUT_FORMAT_NUMERIC_ARG << " (long) or " <<
+            OUTPUT_FORMAT_NUMERIC_SHORT_ARG << " (short) ,";
+    std::cout << OUTPUT_FORMAT_PHONETIC_ARG << " (long) or " << OUTPUT_FORMAT_PHONETIC_SHORT_ARG << " (short)," <<
+            OUTPUT_FORMAT_ALPHANUMERIC_ARG << " (long) (DEFAULT) " << OUTPUT_FORMAT_ALPHANUMERIC_SHORT_ARG <<
+            " (short)." << std::endl;
+
+    std::cout << std::endl << std::endl;
+
+    std::cout << "To specify an output log level, utilize the " << OUTPUT_LEVEL_ARG << " (long) or " <<
+            OUTPUT_LEVEL_SHORT_ARG << " (short) flag." << std::endl;
+    std::cout << "Valid operations are: " << OUTPUT_LEVEL_DEBUG << ", " << OUTPUT_LEVEL_WARN << ", " <<
+            OUTPUT_LEVEL_ERROR << ", " << OUTPUT_LEVEL_FATAL << "." << std::endl;
+
 
 
 

@@ -145,6 +145,7 @@ CodeTalkOperation CLIArgParser::parse() {
         emitMessage(ERROR, "No cipher file specified.");
         exit(EXIT_CODES::MISSING_PARAMETER);
     }
+
     std::vector<std::unique_ptr<Cipher> > ciphers;
     this->cipherFileParser->extractCiphers(ciphers);
 
@@ -162,7 +163,7 @@ CodeTalkOperation CLIArgParser::parse() {
         operation,
         format,
         std::move(ciphers),
-        (this->text.value()),
+        this->text.value(),
     };
 
     return codeTalkOperation;
