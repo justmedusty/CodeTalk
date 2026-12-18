@@ -4,11 +4,12 @@
 
 #include "CLIArgParsing.h"
 
-static void checkDoubleOperation(Operation operation) {
+static void checkDoubleOperation(const Operation operation) {
     if (operation != Operation::NONE) {
         emitMessage(
-            WARNING,
+            ERROR,
             "Multiple operations have been passed to CodeTalk, this is incorrect usage of the program. Use the help flag if you need assistance.");
+        //We could continue but when the usage of the program does not make sense it is better to exit so the user can figure out what they are doing wrong
         exit(EXIT_CODES::INVALID_PARAMETER);
     }
 }

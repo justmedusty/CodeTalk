@@ -4,6 +4,7 @@
 
 #ifndef CODETALK_OUTPUTCONVERSION_H
 #define CODETALK_OUTPUTCONVERSION_H
+#include <algorithm>
 #include <string>
 #include "Cipher.h"
 
@@ -15,7 +16,7 @@ namespace OutputFormat {
         NUMERIC, // Just number values for the index into char map ie "11 46 5 61" ...
         NONE //This is not valid it is just a placeholder for parsing purposes
     };
-
+    inline std::string NUMERIC_VALUES = "0123456789";
     //"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz !?_"
 
     static inline std::vector<std::string> PHONETIC_MAP = {
@@ -58,6 +59,10 @@ namespace OutputFormat {
         }
         return std::move(result);
     }
+
+
+
 }
+
 
 #endif //CODETALK_OUTPUTCONVERSION_H

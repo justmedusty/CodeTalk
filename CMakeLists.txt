@@ -13,6 +13,8 @@ add_library(CodeTalkCore
         cli/CLIArgParsing.cpp
         cli/KeyGenerator.cpp
         cli/CodeTalkOperation.cpp
+        config/ConfigurationManagement.cpp
+        config/ConfigurationManagement.h
 )
 
 add_executable(CodeTalk

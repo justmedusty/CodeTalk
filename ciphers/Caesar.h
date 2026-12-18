@@ -17,6 +17,7 @@ public:
     }
 
     std::string encrypt(std::string plaintext) override {
+        emitMessage(WARNING, "Caesar Cipher is not secure and you should not use it for anything serious!");
         if (!this->key.key_material.has_value()) {
             emitMessage(FATAL, "CaesarCipher::encrypt(): Invalid key type or key not set!");
             exit(EXIT_CODES::KEY_INVALID);
@@ -66,6 +67,7 @@ public:
     }
 
     std::string decrypt(std::string &ciphertext) override {
+        emitMessage(WARNING, "Caesar Cipher is not secure and you should not use it for anything serious!");
         if (!this->key.key_material.has_value()) {
             emitMessage(FATAL, "CaesarCipher::decrypt(): Invalid key type or key not set!");
             exit(EXIT_CODES::KEY_INVALID);
@@ -115,6 +117,7 @@ public:
     }
 
     void parseKey(std::string &key) override {
+        emitMessage(WARNING, "Caesar Cipher is not secure and you should not use it for anything serious!");
         std::uint64_t shift_key = 0;
         errno = 0;
         char *endptr;

@@ -113,7 +113,7 @@ static std::array<std::string_view, ARRAY_LENGTH> adviceStrings = {
     "If you are aware of other members of your teams locations even only in a general sense, consider using a directional/beam antenna to tailor your antennas main lobe to the task, minimizing your RF footprint in directions where it is not needed."
 };
 
-void giveAdvice(bool all) {
+void giveAdvice(const bool all) {
     if (all) {
         for (const auto &str: adviceStrings) {
             std::cout << str << std::endl;
