@@ -7,25 +7,60 @@
 
 #define CONFIG_DIRECTORY ".codetalk"
 #include <filesystem>
+#include <iostream>
 
+#include "../CodeTalk.h"
+#include "../cli/CommandLineTools.h"
 
+#define CODETALK_DIRECTORY ".codetalk"
 #define CONFIGURATION_FILE "CodeTalk.conf"
+
+#define DEFAULT_CIPHER_KEY "DEFAULT_CIPHER"
+#define DEFAULT_CIPHER_DIRECTORY "DEFAULT_CIPHER_DIRECTORY"
+
+class CodeTalkConfiguration {
+public:
+    CodeTalkConfiguration(const std::filesystem::path &configDirectory, const std::filesystem::path &configFilePath) {
+        this->configDirectory = configDirectory;
+        this->configFile = configFilePath;
+    }
+
+    std::filesystem::path configDirectory;
+    std::filesystem::path configFile;
+};
+
 
 class ConfigurationManagement {
 public:
-    void getHomeDirectory();
+    std::filesystem::path getConfigDirectory();
 
 
     std::filesystem::path getConfigurationFilePath() {
         if (this->configDirectory.empty()) {
-            getHomeDirectory();
+            try {
+                this->configDirectory = getConfigDirectory();
+            } catch (std::runtime_error &e) {
+                std::cerr << e.what() << std::endl;
+                emitMessage(
+                    ERROR,
+                    "getConfigurationFilePath(): Encounted an error while trying to determine the config directory!");
+                exit(EXIT_CODES::FILE_NOT_FOUND);
+            }
         }
 
-        return this->configDirectory.append(CONFIGURATION_FILE);
+        this->configFilePath = this->configDirectory.append(CONFIGURATION_FILE);
+
+        return this->configFilePath;
     }
+
+    CodeTalkConfiguration parseCodeTalkConfigurationFile();
 
 private:
     std::filesystem::path configDirectory;
+    std::filesystem::path configFilePath;
 
+    void generateConfigFile();
 };
+
+
 #endif //CODETALK_CONFIGURATIONMANAGEMENT_H
