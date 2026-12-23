@@ -4,6 +4,7 @@
 
 #include "ConfigurationManagement.h"
 
+#include <cstring>
 #include <filesystem>
 
 
@@ -17,6 +18,8 @@
 #include <unistd.h>
 #include <pwd.h>
 #endif
+
+#include <string>
 
 
 std::filesystem::path ConfigurationManagement::getConfigDirectory() {
@@ -59,18 +62,56 @@ void ConfigurationManagement::generateConfigFile() {
         std::ofstream configFile(this->configFilePath);
 
         if (!configFile.is_open()) {
-            emitMessage(ERROR,std::format("Could not open config file {}!", this->configFilePath));
+            emitMessage(ERROR, std::format("Could not open config file {}!", this->configFilePath));
             exit(EXIT_CODES::INVALID_PARAMETER);
         }
 
         configFile << "#CodeTalk Configuration File" << std::endl;
-        configFile << "#" << DEFAULT_CIPHER_KEY << "=insert_default_cipher_filename_in_default_cipher_directory_here" << std::endl;
-        configFile << DEFAULT_CIPHER_DIRECTORY << "=" << this->getConfigDirectory() << std::endl;
-
+        configFile << "#" << DEFAULT_CIPHER_FILE << "=insert_default_cipher_filename_in_default_cipher_directory_here"
+                << std::endl;
+        configFile << DEFAULT_CIPHER_DIRECTORY << "=" << ConfigurationManagement::getConfigDirectory() << std::endl;
     }
 }
 
 
-CodeTalkConfiguration parseCodeTalkConfigurationFile() {
+CodeTalkConfiguration ConfigurationManagement::parseCodeTalkConfigurationFile() {
+    std::ifstream configFile(this->configFilePath);
 
+    if (!configFile.is_open()) {
+        emitMessage(ERROR, std::format("Could not open config file {}!", this->configFilePath));
+        exit(EXIT_CODES::INVALID_PARAMETER);
+    }
+
+    std::string default_directory = "";
+    std::string default_cipher = "";
+
+
+    std::string line;
+
+    while (std::getline(configFile, line)) {
+        if (line.starts_with('#')) {
+            //Skip comments
+            continue;
+        }
+
+        if (line.starts_with(DEFAULT_CIPHER_DIRECTORY)) {
+            auto key_size = strlen(DEFAULT_CIPHER_DIRECTORY) + 1;
+            default_directory = line.substr(key_size, line.size() - key_size);
+            emitMessage(DEBUG, std::format(
+                            "ConfigurationManagement::parseCodeTalkConfigurationFile(): Default Directory {}",
+                            default_directory));
+            continue;
+        }
+
+        if (line.starts_with(DEFAULT_CIPHER_FILE)) {
+            auto key_size = strlen(DEFAULT_CIPHER_FILE) + 1;
+            default_cipher = line.substr(key_size, line.size() - key_size);
+            emitMessage(DEBUG, std::format(
+                            "ConfigurationManagement::parseCodeTalkConfigurationFile(): Default Cipher File {}",
+                            default_cipher));
+            continue;
+        }
+    }
+
+    return CodeTalkConfiguration{default_directory, default_cipher};
 }

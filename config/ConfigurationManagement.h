@@ -15,7 +15,7 @@
 #define CODETALK_DIRECTORY ".codetalk"
 #define CONFIGURATION_FILE "CodeTalk.conf"
 
-#define DEFAULT_CIPHER_KEY "DEFAULT_CIPHER"
+#define DEFAULT_CIPHER_FILE "DEFAULT_CIPHER"
 #define DEFAULT_CIPHER_DIRECTORY "DEFAULT_CIPHER_DIRECTORY"
 
 class CodeTalkConfiguration {
@@ -32,7 +32,7 @@ public:
 
 class ConfigurationManagement {
 public:
-    std::filesystem::path getConfigDirectory();
+    static std::filesystem::path getConfigDirectory();
 
 
     std::filesystem::path getConfigurationFilePath() {
@@ -43,7 +43,7 @@ public:
                 std::cerr << e.what() << std::endl;
                 emitMessage(
                     ERROR,
-                    "getConfigurationFilePath(): Encounted an error while trying to determine the config directory!");
+                    "getConfigurationFilePath(): Encountered an error while trying to determine the config directory!");
                 exit(EXIT_CODES::FILE_NOT_FOUND);
             }
         }
