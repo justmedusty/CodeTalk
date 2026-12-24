@@ -82,8 +82,8 @@ CodeTalkConfiguration ConfigurationManagement::parseCodeTalkConfigurationFile() 
         exit(EXIT_CODES::INVALID_PARAMETER);
     }
 
-    std::string default_directory = "";
-    std::string default_cipher = "";
+    std::optional<std::string> default_directory = std::nullopt;
+    std::optional<std::filesystem::path> default_cipher = std::nullopt;
 
 
     std::string line;
@@ -99,7 +99,7 @@ CodeTalkConfiguration ConfigurationManagement::parseCodeTalkConfigurationFile() 
             default_directory = line.substr(key_size, line.size() - key_size);
             emitMessage(DEBUG, std::format(
                             "ConfigurationManagement::parseCodeTalkConfigurationFile(): Default Directory {}",
-                            default_directory));
+                            default_directory.value()));
             continue;
         }
 
@@ -108,10 +108,15 @@ CodeTalkConfiguration ConfigurationManagement::parseCodeTalkConfigurationFile() 
             default_cipher = line.substr(key_size, line.size() - key_size);
             emitMessage(DEBUG, std::format(
                             "ConfigurationManagement::parseCodeTalkConfigurationFile(): Default Cipher File {}",
-                            default_cipher));
+                            default_cipher.value()));
             continue;
         }
     }
 
-    return CodeTalkConfiguration{default_directory, default_cipher};
+    if (default_cipher.has_value() && !default_cipher.value().empty()) {
+
+    }
+
+
+    return CodeTalkConfiguration{default_cipher,(default_directory.value()), configFilePath};
 }

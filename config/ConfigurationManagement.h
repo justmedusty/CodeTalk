@@ -20,11 +20,13 @@
 
 class CodeTalkConfiguration {
 public:
-    CodeTalkConfiguration(const std::filesystem::path &configDirectory, const std::filesystem::path &configFilePath) {
+    CodeTalkConfiguration(std::optional<std::filesystem::path> &defaultCipherFile,const std::filesystem::path &configDirectory, const std::filesystem::path &configFilePath) {
+        this->defaultCipherFile = std::move(defaultCipherFile);
         this->configDirectory = configDirectory;
         this->configFile = configFilePath;
     }
 
+    std::optional<std::filesystem::path> defaultCipherFile;
     std::filesystem::path configDirectory;
     std::filesystem::path configFile;
 };
