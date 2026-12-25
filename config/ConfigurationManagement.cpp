@@ -12,6 +12,8 @@
 #include <string>
 #include <stdexcept>
 
+#include "../parsing/CipherFileParser.h"
+
 #ifdef _WIN32
 #include <windows.h>
 #else
@@ -114,6 +116,11 @@ CodeTalkConfiguration ConfigurationManagement::parseCodeTalkConfigurationFile() 
     }
 
     if (default_cipher.has_value() && !default_cipher.value().empty()) {
+        Parser parser {default_cipher.value()};
+
+        parser.parse();
+        //We only parse it here to make sure it is valid, if it is not, it will error out and alert the user
+        //When it is actually pulled / used it will need to be parsed again
 
     }
 

@@ -373,7 +373,7 @@ void Parser::parse() {
         exit(EXIT_CODES::FILE_NOT_FOUND);
     }
 
-    std::uint64_t numCiphers = getNumEntries();
+    const std::uint64_t numCiphers = getNumEntries();
     this->ciphers.resize(numCiphers);
 
     for (std::uint64_t i = 0; i < numCiphers; i++) {
