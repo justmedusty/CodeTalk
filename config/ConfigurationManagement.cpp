@@ -118,6 +118,7 @@ CodeTalkConfiguration ConfigurationManagement::parseCodeTalkConfigurationFile() 
     if (default_cipher.has_value() && !default_cipher.value().empty()) {
         Parser parser {default_cipher.value()};
 
+        emitMessage(INFO,std::format("Parsing default cipher file {}", default_cipher.value()));
         parser.parse();
         //We only parse it here to make sure it is valid, if it is not, it will error out and alert the user
         //When it is actually pulled / used it will need to be parsed again

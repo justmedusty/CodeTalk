@@ -20,7 +20,7 @@
 
 class CodeTalkConfiguration {
 public:
-    CodeTalkConfiguration(std::optional<std::filesystem::path> &defaultCipherFile,const std::filesystem::path &configDirectory, const std::filesystem::path &configFilePath) {
+    CodeTalkConfiguration(std::optional<std::filesystem::path> defaultCipherFile,const std::filesystem::path &configDirectory, const std::filesystem::path &configFilePath) {
         this->defaultCipherFile = std::move(defaultCipherFile);
         this->configDirectory = configDirectory;
         this->configFile = configFilePath;
@@ -34,6 +34,11 @@ public:
 
 class ConfigurationManagement {
 public:
+
+    ConfigurationManagement() {
+        this->generateConfigFile();
+    }
+
     static std::filesystem::path getConfigDirectory();
 
 

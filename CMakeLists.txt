@@ -24,7 +24,8 @@ add_executable(CodeTalk
 add_executable(CodeTalkTestSuite
         test/CipherParsingTest.cpp
         test/CipherTest.cpp
-        test/GenerationHelperFunctionsTest.cpp)
+        test/GenerationHelperFunctionsTest.cpp
+        test/ConfigurationParsingTest.cpp)
 
 target_link_libraries(CodeTalkTestSuite PRIVATE
         CodeTalkCore
