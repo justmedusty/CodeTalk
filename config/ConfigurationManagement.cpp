@@ -57,7 +57,11 @@ std::filesystem::path ConfigurationManagement::getConfigDirectory() {
 
 void ConfigurationManagement::generateConfigFile() {
     if (!exists(this->configDirectory)) {
-        std::filesystem::create_directory(this->configDirectory);
+        auto result = std::filesystem::create_directory(this->configDirectory);
+        if (!result) {
+            emitMessage(ERROR, std::format("Could not create directory {}", this->configDirectory));
+            exit(EXIT_CODES::INVALID_PARAMETER);
+        }
     }
 
     if (!exists(this->configFilePath)) {

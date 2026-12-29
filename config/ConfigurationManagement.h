@@ -36,10 +36,12 @@ class ConfigurationManagement {
 public:
 
     ConfigurationManagement() {
+        this->configDirectory = ConfigurationManagement::getConfigDirectory();
+        this->configFilePath = this->getConfigurationFilePath();
         this->generateConfigFile();
     }
 
-    static std::filesystem::path getConfigDirectory();
+    std::filesystem::path getConfigDirectory();
 
 
     std::filesystem::path getConfigurationFilePath() {
@@ -55,7 +57,7 @@ public:
             }
         }
 
-        this->configFilePath = this->configDirectory.append(CONFIGURATION_FILE);
+        this->configFilePath = std::filesystem::path {this->configDirectory.string() + '/' + (CONFIGURATION_FILE)};
 
         return this->configFilePath;
     }

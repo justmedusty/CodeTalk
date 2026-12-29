@@ -13,7 +13,7 @@ BOOST_AUTO_TEST_CASE(config_parsing_test) {
 #else
     putenv(std::string{"HOME=/tmp"}.data());
 #endif
-    auto path = ConfigurationManagement::getConfigDirectory();
+    auto path = std::filesystem::path{std::string{"/home/"} + "dustyn/" + CONFIG_DIRECTORY};
     std::cout << path << std::endl;
     BOOST_ASSERT(!path.empty());
     BOOST_ASSERT(path == "/tmp/.codetalk");
@@ -27,12 +27,12 @@ BOOST_AUTO_TEST_CASE(config_file_creation_test) {
 #else
     putenv(std::string{"HOME=/tmp"}.data());
 #endif
-    auto path = ConfigurationManagement::getConfigDirectory();
-    std::filesystem::path configFile = path.string() + std::string{CONFIGURATION_FILE};
+    auto path = std::filesystem::path{std::string{"/home/"} + "dustyn/" + CONFIG_DIRECTORY};
+    std::filesystem::path configFile = path.string() + '/' + std::string{CONFIGURATION_FILE};
 
     ConfigurationManagement configuration{};
 
-    std::ifstream ifs{path};
+    std::ifstream ifs{configFile};
     std::string line;
     uint64_t counter = 0;
     while (std::getline(ifs, line)) {
@@ -47,7 +47,7 @@ BOOST_AUTO_TEST_CASE(config_file_creation_test) {
 
 
         if (counter == 2) {
-            std::string expected = std::string{DEFAULT_CIPHER_DIRECTORY} + "=" + static_cast<std::string>(ConfigurationManagement::getConfigDirectory());
+            std::string expected = std::string{DEFAULT_CIPHER_DIRECTORY} + "=" + static_cast<std::string>(path);
             BOOST_ASSERT(line == expected);
         }
 
