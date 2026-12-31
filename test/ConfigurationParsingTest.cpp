@@ -65,3 +65,28 @@ BOOST_AUTO_TEST_CASE(config_file_creation_test) {
 
     BOOST_ASSERT(counter == 3);
 }
+
+BOOST_AUTO_TEST_CASE(config_file_parsing_test) {
+#ifdef _WIN32
+#error this test is not implemented for Windows
+#else
+    std::filesystem::remove_all("/tmp/.codetalk");
+    std::string env{"HOME=/tmp"};
+    putenv(env.data());
+#endif
+    auto path = std::filesystem::path{std::string{"/tmp/"} + CONFIG_DIRECTORY};
+    std::filesystem::path configFile = path.string() + '/' + std::string{CONFIGURATION_FILE};
+
+    ConfigurationManagement configuration{};
+
+    std::ifstream ifs{configFile};
+    std::string line;
+
+    auto config = configuration.parseCodeTalkConfigurationFile();
+    std::cout << config.configDirectory.string() << std::endl;
+    std::cout << config.configFile.string() << std::endl;
+    BOOST_ASSERT(config.configDirectory.string() == path.string());
+    BOOST_ASSERT(config.configFile.string() == configFile.string());
+    BOOST_ASSERT(config.defaultCipherFile == std::nullopt);
+
+}
